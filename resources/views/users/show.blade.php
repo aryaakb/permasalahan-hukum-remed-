@@ -175,7 +175,7 @@
                     @if($user->createdCases->count() > 0)
                         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
                             <div class="p-6">
-                                <h4 class="text-lg font-medium text-gray-900 mb-4">⚖️ Kasus yang Dibuat ({{ $user->createdCases->count() }})</h4>
+                                <h4 class="text-lg font-medium text-gray-900 mb-4">⚖️ Sengketa yang Dibuat ({{ $user->createdCases->count() }})</h4>
                                 
                                 <div class="space-y-3">
                                     @foreach($user->createdCases->take(5) as $case)
@@ -197,7 +197,7 @@
                                     
                                     @if($user->createdCases->count() > 5)
                                         <p class="text-xs text-gray-500 text-center pt-2">
-                                            Dan {{ $user->createdCases->count() - 5 }} kasus lainnya...
+                                            Dan {{ $user->createdCases->count() - 5 }} sengketa lainnya...
                                         </p>
                                     @endif
                                 </div>
@@ -209,7 +209,7 @@
                     @if($user->assignedCases->count() > 0)
                         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                             <div class="p-6">
-                                <h4 class="text-lg font-medium text-gray-900 mb-4">📋 Kasus yang Ditugaskan ({{ $user->assignedCases->count() }})</h4>
+                                <h4 class="text-lg font-medium text-gray-900 mb-4">📋 Sengketa yang Ditugaskan ({{ $user->assignedCases->count() }})</h4>
                                 
                                 <div class="space-y-3">
                                     @foreach($user->assignedCases->take(5) as $case)
@@ -231,7 +231,7 @@
                                     
                                     @if($user->assignedCases->count() > 5)
                                         <p class="text-xs text-gray-500 text-center pt-2">
-                                            Dan {{ $user->assignedCases->count() - 5 }} kasus lainnya...
+                                            Dan {{ $user->assignedCases->count() - 5 }} sengketa lainnya...
                                         </p>
                                     @endif
                                 </div>

@@ -48,6 +48,8 @@
                     @php
                         $partyStats = $parties->groupBy('party_type')->map->count();
                         $partyIcons = [
+                            'penggugat' => ['icon' => '👨‍💼', 'color' => 'bg-blue-600'],
+                            'tergugat' => ['icon' => '👤', 'color' => 'bg-red-600'],
                             'debitor' => ['icon' => '💳', 'color' => 'bg-red-500'],
                             'penjamin' => ['icon' => '🤝', 'color' => 'bg-blue-500'],
                             'saksi' => ['icon' => '👁️', 'color' => 'bg-green-500'],

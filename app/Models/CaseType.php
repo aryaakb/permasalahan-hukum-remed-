@@ -16,6 +16,7 @@ class CaseType extends Model
         'code',
         'name',
         'description',
+        'category',
         'is_active',
         'sort_order',
         'created_by',
@@ -30,6 +31,7 @@ class CaseType extends Model
     protected $attributes = [
         'is_active' => true,
         'sort_order' => 0,
+        'category' => 'hukum',
     ];
 
     /**
@@ -53,7 +55,7 @@ class CaseType extends Model
      */
     public function legalCases(): HasMany
     {
-        return $this->hasMany(LegalCase::class, 'case_type', 'code');
+        return $this->hasMany(LegalCase::class, 'case_type', 'id');
     }
 
     /**
@@ -73,6 +75,22 @@ class CaseType extends Model
     }
 
     /**
+     * Scope to get case types for legal cases (hukum)
+     */
+    public function scopeHukum($query)
+    {
+        return $query->where('category', 'hukum');
+    }
+
+    /**
+     * Scope to get case types for agreements (perikatan)
+     */
+    public function scopePerikatan($query)
+    {
+        return $query->where('category', 'perikatan');
+    }
+
+    /**
      * Get the status badge color
      */
     public function getStatusColorAttribute(): string
@@ -86,6 +104,14 @@ class CaseType extends Model
     public function getStatusTextAttribute(): string
     {
         return $this->is_active ? 'Aktif' : 'Tidak Aktif';
+    }
+
+    /**
+     * Get the category display name
+     */
+    public function getCategoryTextAttribute(): string
+    {
+        return $this->category === 'hukum' ? 'Kasus Hukum' : 'Perikatan';
     }
 
     /**

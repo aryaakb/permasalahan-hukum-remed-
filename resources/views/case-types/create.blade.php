@@ -3,10 +3,10 @@
         <div class="flex justify-between items-center">
             <div>
                 <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                    Tambah Jenis Kasus Baru
+                    Tambah Jenis Sengketa Baru
                 </h2>
                 <p class="text-sm text-gray-600 mt-1">
-                    Membuat jenis kasus hukum baru dalam sistem
+                    Membuat jenis sengketa hukum baru dalam sistem
                 </p>
             </div>
             <a href="{{ route('case-types.index') }}" 
@@ -50,13 +50,13 @@
                             <!-- Code -->
                             <div>
                                 <label for="code" class="block text-sm font-medium text-gray-700 mb-1">
-                                    Kode Jenis Kasus <span class="text-red-500">*</span>
+                                    Kode Jenis Sengketa <span class="text-red-500">*</span>
                                 </label>
                                 <input type="text" id="code" name="code" value="{{ old('code') }}" required
                                        placeholder="Contoh: KB, KL, KP"
                                        class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 uppercase">
                                 <p class="mt-1 text-sm text-gray-500">
-                                    Maksimal 10 huruf kapital, tanpa spasi. Akan digunakan untuk kode kasus (contoh: KB-2025-01-001)
+                                    Maksimal 10 huruf kapital, tanpa spasi. Akan digunakan untuk kode sengketa (contoh: KB-2025-01-001)
                                 </p>
                             </div>
 
@@ -77,20 +77,39 @@
                         <!-- Name -->
                         <div>
                             <label for="name" class="block text-sm font-medium text-gray-700 mb-1">
-                                Nama Jenis Kasus <span class="text-red-500">*</span>
+                                Nama Jenis Sengketa <span class="text-red-500">*</span>
                             </label>
                             <input type="text" id="name" name="name" value="{{ old('name') }}" required
                                    placeholder="Contoh: Kredit Bermasalah, Kredit Lancar, dll"
                                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                         </div>
 
+                        <!-- Category -->
+                        <div>
+                            <label for="category" class="block text-sm font-medium text-gray-700 mb-1">
+                                Kategori <span class="text-red-500">*</span>
+                            </label>
+                            <select id="category" name="category" required
+                                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                <option value="hukum" {{ old('category', 'hukum') === 'hukum' ? 'selected' : '' }}>
+                                    ⚖️ Kasus Hukum
+                                </option>
+                                <option value="perikatan" {{ old('category') === 'perikatan' ? 'selected' : '' }}>
+                                    📄 Perikatan
+                                </option>
+                            </select>
+                            <p class="mt-1 text-sm text-gray-500">
+                                Pilih apakah jenis sengketa ini untuk Kasus Hukum atau Perikatan
+                            </p>
+                        </div>
+
                         <!-- Description -->
                         <div>
                             <label for="description" class="block text-sm font-medium text-gray-700 mb-1">
-                                Deskripsi Jenis Kasus
+                                Deskripsi Jenis Sengketa
                             </label>
                             <textarea id="description" name="description" rows="4"
-                                      placeholder="Jelaskan detail mengenai jenis kasus ini..."
+                                      placeholder="Jelaskan detail mengenai jenis sengketa ini..."
                                       class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">{{ old('description') }}</textarea>
                         </div>
 
@@ -105,7 +124,7 @@
                                 </label>
                             </div>
                             <p class="mt-1 text-sm text-gray-500">
-                                Jenis kasus yang aktif akan muncul dalam pilihan saat membuat kasus baru
+                                Jenis sengketa yang aktif akan muncul dalam pilihan saat membuat sengketa baru
                             </p>
                         </div>
 
@@ -121,8 +140,8 @@
                                     </h3>
                                     <div class="mt-2 text-sm text-blue-700">
                                         <ul class="list-disc list-inside space-y-1">
-                                            <li>Kode jenis kasus akan digunakan dalam format kode kasus: [KODE]-YYYY-MM-XXX</li>
-                                            <li>Setelah dibuat, jenis kasus dapat dinonaktifkan tetapi tidak dapat dihapus jika sudah digunakan</li>
+                                            <li>Kode jenis sengketa akan digunakan dalam format kode sengketa: [KODE]-YYYY-MM-XXX</li>
+                                            <li>Setelah dibuat, jenis sengketa dapat dinonaktifkan tetapi tidak dapat dihapus jika sudah digunakan</li>
                                             <li>Pastikan kode dan nama mudah dipahami oleh semua pengguna sistem</li>
                                         </ul>
                                     </div>
@@ -138,7 +157,7 @@
                             </a>
                             <button type="submit" 
                                     class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-                                💾 Simpan Jenis Kasus
+                                💾 Simpan Jenis Sengketa
                             </button>
                         </div>
                     </form>

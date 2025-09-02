@@ -47,6 +47,8 @@ class CaseParty extends Model
     ];
 
     const PARTY_TYPES = [
+        'penggugat' => 'Penggugat',
+        'tergugat' => 'Tergugat',
         'debitor' => 'Debitor',
         'penjamin' => 'Penjamin',
         'saksi' => 'Saksi',

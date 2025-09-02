@@ -3,17 +3,17 @@
         <div class="flex justify-between items-center">
             <div>
                 <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                    📋 Manajemen Jenis Kasus
+                    📋 Manajemen Jenis Sengketa
                 </h2>
                 <p class="text-sm text-gray-600 mt-1">
-                    Kelola jenis kasus hukum yang tersedia dalam sistem
+                    Kelola jenis sengketa hukum yang tersedia dalam sistem
                 </p>
             </div>
             <div class="flex space-x-2">
                 @can('create', App\Models\CaseType::class)
                     <a href="{{ route('case-types.create') }}" 
                        class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-                        ➕ Tambah Jenis Kasus
+                        ➕ Tambah Jenis Sengketa
                     </a>
                 @endcan
             </div>
@@ -66,7 +66,7 @@
                     <form method="GET" action="{{ route('case-types.index') }}" class="flex flex-wrap gap-4 items-end">
                         <div class="flex-1 min-w-64">
                             <label for="search" class="block text-sm font-medium text-gray-700 mb-1">
-                                Cari Jenis Kasus
+                                Cari Jenis Sengketa
                             </label>
                             <input type="text" id="search" name="search" value="{{ request('search') }}"
                                    placeholder="Cari berdasarkan kode, nama, atau deskripsi..."
@@ -78,8 +78,8 @@
                             </label>
                             <select id="status" name="status" class="rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                                 <option value="">Semua Status</option>
-                                <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Aktif</option>
-                                <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Tidak Aktif</option>
+                                <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>✅ Aktif</option>
+                                <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>❌ Nonaktif</option>
                             </select>
                         </div>
                         <div class="flex space-x-2">
@@ -115,9 +115,15 @@
                                                     <p class="text-sm font-medium text-gray-900 truncate">
                                                         {{ $caseType->name }}
                                                     </p>
-                                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $caseType->is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                                                        {{ $caseType->status_text }}
-                                                    </span>
+                                                    @if($caseType->is_active)
+                                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                            ✅ Aktif
+                                                        </span>
+                                                    @else
+                                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                                            ❌ Nonaktif
+                                                        </span>
+                                                    @endif
                                                 </div>
                                                 
                                                 @if($caseType->description)
@@ -128,7 +134,7 @@
                                                 
                                                 <div class="mt-1 flex items-center space-x-4 text-sm text-gray-500">
                                                     <span>📊 Urutan: {{ $caseType->sort_order }}</span>
-                                                    <span>📁 {{ $caseType->legalCases->count() }} kasus</span>
+                                                    <span>📁 {{ $caseType->legalCases->count() }} sengketa</span>
                                                     <span>👤 Dibuat oleh {{ $caseType->creator->name }}</span>
                                                     <span>📅 {{ $caseType->created_at->format('d M Y') }}</span>
                                                 </div>
@@ -157,7 +163,7 @@
                                             @endcan
                                             @can('delete', $caseType)
                                                 <form action="{{ route('case-types.destroy', $caseType) }}" method="POST" 
-                                                      class="inline" onsubmit="return confirm('⚠️ Yakin ingin menghapus jenis kasus {{ $caseType->name }}?')">
+                                                      class="inline" onsubmit="return confirm('⚠️ Yakin ingin menghapus jenis sengketa {{ $caseType->name }}?')">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="inline-flex items-center px-3 py-1 border border-red-300 rounded-md text-xs font-medium text-red-700 bg-red-50 hover:bg-red-100">
@@ -182,7 +188,7 @@
                         <div>
                             <p class="text-sm text-gray-700">
                                 Menampilkan {{ $caseTypes->firstItem() }} hingga {{ $caseTypes->lastItem() }} 
-                                dari {{ $caseTypes->total() }} jenis kasus
+                                dari {{ $caseTypes->total() }} jenis sengketa
                             </p>
                         </div>
                         <div>
@@ -197,16 +203,16 @@
                         <div class="space-y-4">
                             <div class="text-6xl">📋</div>
                             <div class="text-lg font-medium text-gray-900">
-                                {{ request()->hasAny(['search', 'status']) ? 'Tidak ada jenis kasus yang ditemukan' : 'Belum ada jenis kasus' }}
+                                {{ request()->hasAny(['search', 'status']) ? 'Tidak ada jenis sengketa yang ditemukan' : 'Belum ada jenis sengketa' }}
                             </div>
                             <div class="text-sm text-gray-500">
-                                {{ request()->hasAny(['search', 'status']) ? 'Coba ubah kriteria pencarian atau filter' : 'Tambahkan jenis kasus pertama untuk sistem' }}
+                                {{ request()->hasAny(['search', 'status']) ? 'Coba ubah kriteria pencarian atau filter' : 'Tambahkan jenis sengketa pertama untuk sistem' }}
                             </div>
                             @can('create', App\Models\CaseType::class)
                                 <div class="pt-4">
                                     <a href="{{ route('case-types.create') }}" 
                                        class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">
-                                        ➕ Tambah Jenis Kasus Pertama
+                                        ➕ Tambah Jenis Sengketa Pertama
                                     </a>
                                 </div>
                             @endcan

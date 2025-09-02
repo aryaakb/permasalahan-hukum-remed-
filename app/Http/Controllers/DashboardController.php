@@ -14,46 +14,52 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
         
-        // Base query berdasarkan role
-        $baseQuery = LegalCase::query();
-        if ($user->role === 'user') {
-            $baseQuery->forUser($user);
-        }
+        // Base query - semua user bisa lihat kasus hukum (bukan perikatan)
+        $baseQuery = LegalCase::whereHas('caseType', function ($q) {
+            $q->where('category', 'hukum');
+        });
 
         // Hitung statistik dengan query terpisah untuk menghindari conflict
-        $totalKasus = (clone $baseQuery)->count();
-        $kasusAktif = (clone $baseQuery)->where('status', 'aktif')->count();
-        $kasusSelesai = (clone $baseQuery)->where('status', 'ditutup')->count();
+        $totalKasus = (clone $baseQuery)->count(); // Total legal cases only
+        $kasusAktif = (clone $baseQuery)->where('status', 'sedang_diproses')->count();
+        $kasusSelesai = (clone $baseQuery)->where('status', 'selesai')->count();
         
-        // Query terpisah untuk kasus terlambat
-        $kasusTerlambat = (clone $baseQuery)
-            ->where('due_date', '<', now())
-            ->where('progress_level', '<', 4)
-            ->count();
-            
-        // Query terpisah untuk kasus bahaya
-        $kasusBahaya = (clone $baseQuery)
-            ->whereBetween('due_date', [now(), now()->addDays(3)])
-            ->where('progress_level', '<', 4)
-            ->count();
+        // Hitung statistik perikatan terpisah
+        $totalPerikatan = LegalCase::whereHas('caseType', function ($q) {
+            $q->where('category', 'perikatan');
+        })->count();
+        
+        // Total semua kasus untuk perhitungan persentase status
+        $totalSemuaKasus = LegalCase::count();
+        
 
-        // Kasus terbaru
-        $recentCases = (clone $baseQuery)
-            ->with(['assignedUser', 'creator'])
+        // Kasus terbaru - tampilkan semua kasus (hukum + perikatan)
+        $recentCases = LegalCase::with(['assignedUser', 'creator', 'caseType'])
             ->orderBy('created_at', 'desc')
             ->limit(5)
             ->get();
 
-        // Statistik progress level dengan query sederhana
-        $progressStats = [];
-        for ($i = 1; $i <= 4; $i++) {
-            $progressStats[$i] = (clone $baseQuery)->where('progress_level', $i)->count();
+        // Statistik status dengan query sederhana - tampilkan semua kasus (hukum + perikatan)
+        $statusStats = [];
+        foreach (['belum_diproses', 'sedang_diproses', 'selesai'] as $status) {
+            $statusStats[$status] = LegalCase::where('status', $status)->count();
         }
 
-        // Statistik jenis kasus
+        // Statistik jenis sengketa - ambil dari database untuk semua kategori (hukum + perikatan)
         $caseTypeStats = [];
-        foreach (['KB', 'SN', 'CP', 'FR', 'LN'] as $type) {
-            $caseTypeStats[$type] = (clone $baseQuery)->where('case_type', $type)->count();
+        $allCaseTypes = \App\Models\CaseType::where('is_active', true)
+            ->orderBy('category', 'asc') // hukum first, then perikatan
+            ->orderBy('sort_order', 'asc')
+            ->get();
+            
+        foreach ($allCaseTypes as $caseType) {
+            $count = LegalCase::whereHas('caseType', function ($q) use ($caseType) {
+                $q->where('id', $caseType->id);
+            })->count();
+            
+            // Add category prefix to distinguish case types
+            $categoryPrefix = $caseType->category === 'perikatan' ? '📄 ' : '⚖️ ';
+            $caseTypeStats[$categoryPrefix . $caseType->name] = $count;
         }
 
         // Statistik prioritas
@@ -67,10 +73,10 @@ class DashboardController extends Controller
             'totalKasus' => $totalKasus,
             'kasusAktif' => $kasusAktif,
             'kasusSelesai' => $kasusSelesai,
-            'kasusTerlambat' => $kasusTerlambat,
-            'kasusBahaya' => $kasusBahaya,
+            'totalPerikatan' => $totalPerikatan,
+            'totalSemuaKasus' => $totalSemuaKasus,
             'recentCases' => $recentCases,
-            'progressStats' => $progressStats,
+            'statusStats' => $statusStats,
             'caseTypeStats' => $caseTypeStats,
             'priorityStats' => $priorityStats
         ];

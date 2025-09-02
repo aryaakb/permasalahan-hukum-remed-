@@ -3,7 +3,7 @@
         <div class="flex justify-between items-center">
             <div>
                 <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                    Detail Jenis Kasus: {{ $caseType->name }}
+                    Detail Jenis Sengketa: {{ $caseType->name }}
                 </h2>
                 <p class="text-sm text-gray-600 mt-1">
                     Kode: {{ $caseType->code }} • {{ $caseType->status_text }} • Dibuat {{ $caseType->created_at->format('d M Y H:i') }}
@@ -54,7 +54,7 @@
                             
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
-                                    <label class="text-sm font-medium text-gray-500">Kode Jenis Kasus</label>
+                                    <label class="text-sm font-medium text-gray-500">Kode Jenis Sengketa</label>
                                     <div class="mt-1">
                                         <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
                                             {{ $caseType->code }}
@@ -72,7 +72,7 @@
                                 </div>
                                 
                                 <div>
-                                    <label class="text-sm font-medium text-gray-500">Nama Jenis Kasus</label>
+                                    <label class="text-sm font-medium text-gray-500">Nama Jenis Sengketa</label>
                                     <p class="mt-1 text-sm text-gray-900">{{ $caseType->name }}</p>
                                 </div>
                                 
@@ -97,7 +97,7 @@
                             <div class="flex justify-between items-center mb-4">
                                 <h3 class="text-lg font-medium text-gray-900">📁 Kasus Hukum Terkait</h3>
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                    {{ $caseType->legalCases->count() }} kasus
+                                    {{ $caseType->legalCases->count() }} sengketa
                                 </span>
                             </div>
                             
@@ -131,7 +131,7 @@
                                     @if($caseType->legalCases->count() > 10)
                                         <div class="text-center py-2">
                                             <p class="text-sm text-gray-500">
-                                                Dan {{ $caseType->legalCases->count() - 10 }} kasus lainnya...
+                                                Dan {{ $caseType->legalCases->count() - 10 }} sengketa lainnya...
                                             </p>
                                         </div>
                                     @endif
@@ -139,8 +139,8 @@
                             @else
                                 <div class="text-center py-8">
                                     <div class="text-4xl mb-4">📁</div>
-                                    <h4 class="text-lg font-medium text-gray-900 mb-2">Belum ada kasus</h4>
-                                    <p class="text-sm text-gray-500">Belum ada kasus hukum yang menggunakan jenis kasus ini</p>
+                                    <h4 class="text-lg font-medium text-gray-900 mb-2">Belum ada sengketa</h4>
+                                    <p class="text-sm text-gray-500">Belum ada kasus hukum yang menggunakan jenis sengketa ini</p>
                                 </div>
                             @endif
                         </div>
@@ -159,7 +159,7 @@
                                 @can('update', $caseType)
                                     <a href="{{ route('case-types.edit', $caseType) }}" 
                                        class="w-full inline-flex justify-center items-center px-4 py-2 border border-blue-300 rounded-md shadow-sm text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100">
-                                        ✏️ Edit Jenis Kasus
+                                        ✏️ Edit Jenis Sengketa
                                     </a>
                                     
                                     <form action="{{ route('case-types.toggle-status', $caseType) }}" method="POST">
@@ -175,12 +175,12 @@
                                 @can('delete', $caseType)
                                     @if($caseType->legalCases->count() === 0)
                                         <form action="{{ route('case-types.destroy', $caseType) }}" method="POST" 
-                                              onsubmit="return confirm('⚠️ Yakin ingin menghapus jenis kasus {{ $caseType->name }}?')">
+                                              onsubmit="return confirm('⚠️ Yakin ingin menghapus jenis sengketa {{ $caseType->name }}?')">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" 
                                                     class="w-full inline-flex justify-center items-center px-4 py-2 border border-red-300 rounded-md shadow-sm text-sm font-medium text-red-700 bg-red-50 hover:bg-red-100">
-                                                🗑️ Hapus Jenis Kasus
+                                                🗑️ Hapus Jenis Sengketa
                                             </button>
                                         </form>
                                     @else
@@ -188,7 +188,7 @@
                                             🗑️ Tidak Dapat Dihapus
                                         </div>
                                         <p class="text-xs text-gray-500 text-center">
-                                            Jenis kasus ini sedang digunakan
+                                            Jenis sengketa ini sedang digunakan
                                         </p>
                                     @endif
                                 @endcan
@@ -258,7 +258,7 @@
                                         </div>
                                     </div>
                                     <div class="min-w-0 flex-1">
-                                        <p class="text-sm font-medium text-gray-900">Jenis kasus dibuat</p>
+                                        <p class="text-sm font-medium text-gray-900">Jenis sengketa dibuat</p>
                                         <p class="text-sm text-gray-500">
                                             {{ $caseType->created_at->format('d F Y, H:i') }} oleh {{ $caseType->creator->name }}
                                         </p>

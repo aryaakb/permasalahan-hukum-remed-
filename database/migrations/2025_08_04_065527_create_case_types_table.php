@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::create('case_types', function (Blueprint $table) {
             $table->id();
-            $table->string('code', 10)->unique()->comment('Kode jenis kasus (KB, KL, dll)');
-            $table->string('name', 100)->comment('Nama jenis kasus');
-            $table->text('description')->nullable()->comment('Deskripsi jenis kasus');
+            $table->string('code', 10)->unique()->comment('Kode jenis sengketa (KB, KL, dll)');
+            $table->string('name', 100)->comment('Nama jenis sengketa');
+            $table->text('description')->nullable()->comment('Deskripsi jenis sengketa');
             $table->boolean('is_active')->default(true)->comment('Status aktif');
             $table->integer('sort_order')->default(0)->comment('Urutan tampilan');
             $table->unsignedBigInteger('created_by');

@@ -156,7 +156,7 @@
                                             <span class="text-green-500">👤</span>
                                             <div>
                                                 <span class="font-medium text-green-700">User:</span>
-                                                <p class="text-gray-600">Akses terbatas, hanya kasus yang ditugaskan</p>
+                                                <p class="text-gray-600">Akses terbatas, hanya sengketa yang ditugaskan</p>
                                             </div>
                                         </div>
                                     </div>

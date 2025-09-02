@@ -74,6 +74,8 @@
                                     <!-- Party Type Badge -->
                                     @php
                                         $partyColors = [
+                                            'penggugat' => 'bg-blue-600',
+                                            'tergugat' => 'bg-red-600',
                                             'debitor' => 'bg-red-500',
                                             'penjamin' => 'bg-blue-500',
                                             'saksi' => 'bg-green-500',

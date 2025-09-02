@@ -22,13 +22,8 @@ class LegalCasePolicy
      */
     public function view(User $user, LegalCase $legalCase): bool
     {
-        // Admin dan manager bisa lihat semua
-        if (in_array($user->role, ['admin', 'manager'])) {
-            return true;
-        }
-        
-        // User biasa hanya bisa lihat kasus yang ditugaskan atau dibuat sendiri
-        return $legalCase->assigned_to === $user->id || $legalCase->created_by === $user->id;
+        // Semua user bisa lihat detail semua kasus
+        return true;
     }
 
     /**
@@ -36,8 +31,8 @@ class LegalCasePolicy
      */
     public function create(User $user): bool
     {
-        // Hanya admin dan manager yang bisa membuat kasus
-        return in_array($user->role, ['admin', 'manager']);
+        // Hanya admin dan user yang bisa membuat kasus (manager tidak bisa)
+        return in_array($user->role, ['admin', 'user']);
     }
 
     /**
@@ -45,8 +40,8 @@ class LegalCasePolicy
      */
     public function update(User $user, LegalCase $legalCase): bool
     {
-        // Admin dan manager bisa update semua kasus
-        return in_array($user->role, ['admin', 'manager']);
+        // Hanya admin dan user yang bisa update kasus (manager tidak bisa)
+        return in_array($user->role, ['admin', 'user']);
     }
 
     /**

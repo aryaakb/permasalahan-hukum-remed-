@@ -23,20 +23,15 @@ class LegalCase extends Model
         'case_type',
         'title',
         'description',
-        'progress_level',
-        'progress_percentage',
         'status',
         'assigned_to',
         'created_by',
-        'due_date',
         'notes',
         'priority',
         'estimated_resolution_days'
     ];
 
     protected $casts = [
-        'due_date' => 'date',
-        'progress_percentage' => 'decimal:2',
         'estimated_resolution_days' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
@@ -44,55 +39,33 @@ class LegalCase extends Model
     ];
 
     protected $attributes = [
-        'progress_level' => 1,
-        'progress_percentage' => 25.00,
-        'status' => 'aktif',
+        'status' => 'belum_diproses',
         'priority' => 'sedang'
     ];
 
-    // Konstanta jenis kasus
+    // Konstanta jenis sengketa
     const CASE_TYPES = [
-        'KB' => 'Kredit Bermasalah',
-        'SN' => 'Sengketa Nasabah',
-        'CP' => 'Compliance',
-        'FR' => 'Fraud',
-        'LN' => 'Lainnya'
+        'PIDANA' => 'Pidana',
+        'LELANG' => 'Lelang',
+        'AYDA' => 'Ayda',
+        'LAINNYA' => 'Lainnya'
     ];
 
-    // Konstanta level progress dengan deskripsi Indonesia
-    const PROGRESS_LEVELS = [
-        1 => [
-            'name' => 'Inisiasi', 
-            'percentage' => 25.00,
-            'description' => 'Kasus baru dilaporkan dan didokumentasikan',
-            'color' => 'bg-yellow-500'
-        ],
-        2 => [
-            'name' => 'Investigasi', 
-            'percentage' => 50.00,
-            'description' => 'Penyelidikan dan pengumpulan bukti sedang berlangsung',
-            'color' => 'bg-blue-500'
-        ],
-        3 => [
-            'name' => 'Penanganan', 
-            'percentage' => 75.00,
-            'description' => 'Tindakan hukum sedang dilaksanakan',
-            'color' => 'bg-orange-500'
-        ],
-        4 => [
-            'name' => 'Selesai', 
-            'percentage' => 100.00,
-            'description' => 'Kasus telah diselesaikan dan ditutup',
-            'color' => 'bg-green-500'
-        ]
+    // Konstanta filter klasifikasi (untuk filtering saja)
+    const CASE_CLASSIFICATIONS = [
+        'PERDATA' => 'Perdata',
+        'PIDANA' => 'Pidana',
+        'LELANG' => 'Lelang',
+        'AYDA' => 'Ayda',
+        'LAINNYA' => 'Lainnya'
     ];
 
-    // Konstanta status kasus
+
+    // Konstanta status sengketa
     const STATUS_OPTIONS = [
-        'aktif' => 'Aktif',
-        'ditutup' => 'Ditutup',
-        'ditangguhkan' => 'Ditangguhkan',
-        'menunggu_dokumen' => 'Menunggu Dokumen'
+        'belum_diproses' => 'Belum Diproses',
+        'sedang_diproses' => 'Sedang Diproses',
+        'selesai' => 'Selesai'
     ];
 
     // Konstanta prioritas
@@ -104,7 +77,7 @@ class LegalCase extends Model
     ];
 
     /**
-     * Generate kode kasus unik dengan format PREFIX-YYYY-MM-XXX
+     * Generate kode sengketa unik dengan format PREFIX-YYYY-MM-XXX
      */
     public function generateCaseCode(): string
     {
@@ -113,73 +86,45 @@ class LegalCase extends Model
             $tahun = $tanggal->format('Y');
             $bulan = $tanggal->format('m');
             
-            // Cari kasus terakhir dengan jenis yang sama di bulan dan tahun ini
-            $kasusTermakhir = static::where('case_type', $this->case_type)
-                ->where('case_code', 'like', "{$this->case_type}-{$tahun}-{$bulan}-%")
+            // Get case type code from relationship
+            $caseType = CaseType::find($this->case_type);
+            if (!$caseType) {
+                throw new \Exception('Case type not found for ID: ' . $this->case_type);
+            }
+            $caseTypeCode = $caseType->code;
+            
+            // Cari sengketa terakhir dengan pattern case code yang sama di bulan dan tahun ini
+            $pattern = "{$caseTypeCode}-{$tahun}-{$bulan}-%";
+            $kasusTermakhir = static::where('case_code', 'like', $pattern)
                 ->lockForUpdate()
                 ->orderBy('case_code', 'desc')
                 ->first();
 
             if ($kasusTermakhir) {
-                $nomorUrutTerakhir = (int) substr($kasusTermakhir->case_code, -3);
+                // Extract nomor urut dari case code terakhir
+                preg_match('/-(\d{3})$/', $kasusTermakhir->case_code, $matches);
+                $nomorUrutTerakhir = isset($matches[1]) ? (int) $matches[1] : 0;
                 $nomorUrut = $nomorUrutTerakhir + 1;
             } else {
                 $nomorUrut = 1;
             }
 
-            return sprintf('%s-%s-%s-%03d', $this->case_type, $tahun, $bulan, $nomorUrut);
+            $caseCode = sprintf('%s-%s-%s-%03d', $caseTypeCode, $tahun, $bulan, $nomorUrut);
+            
+            // Double check uniqueness
+            $existing = static::where('case_code', $caseCode)->first();
+            if ($existing) {
+                // Generate random suffix if still duplicate
+                $caseCode = sprintf('%s-%s-%s-%03d', $caseTypeCode, $tahun, $bulan, rand(100, 999));
+            }
+            
+            return $caseCode;
         });
     }
 
-    /**
-     * Update progress kasus dengan validasi dan logging
-     */
-    public function updateProgress(int $levelBaru, ?string $catatan = null): bool
-    {
-        // Validasi level progress
-        if (!array_key_exists($levelBaru, self::PROGRESS_LEVELS)) {
-            throw new \InvalidArgumentException('Level progress tidak valid');
-        }
-
-        // Hanya admin yang bisa mundur level
-        if ($levelBaru < $this->progress_level && auth()->user()->role !== 'admin') {
-            throw new \UnauthorizedAccessException('Hanya admin yang dapat menurunkan level progress');
-        }
-
-        $levelLama = $this->progress_level;
-        $persentaseLama = $this->progress_percentage;
-        
-        $this->progress_level = $levelBaru;
-        $this->progress_percentage = self::PROGRESS_LEVELS[$levelBaru]['percentage'];
-        
-        // Otomatis ubah status jika selesai
-        if ($levelBaru == 4) {
-            $this->status = 'ditutup';
-        }
-        
-        $berhasil = $this->save();
-
-        if ($berhasil) {
-            // Catat perubahan progress
-            CaseStatusLog::create([
-                'legal_case_id' => $this->id,
-                'from_level' => $levelLama,
-                'to_level' => $levelBaru,
-                'from_percentage' => $persentaseLama,
-                'to_percentage' => $this->progress_percentage,
-                'notes' => $catatan,
-                'changed_by' => auth()->id()
-            ]);
-
-            // Kirim notifikasi jika diperlukan
-            $this->sendProgressNotification($levelLama, $levelBaru);
-        }
-
-        return $berhasil;
-    }
 
     /**
-     * Validasi data kasus hukum
+     * Validasi data sengketa hukum
      */
     public static function getValidationRules(bool $isUpdate = false): array
     {
@@ -188,7 +133,6 @@ class LegalCase extends Model
             'title' => 'required|string|max:255|min:10',
             'description' => 'required|string|min:20',
             'assigned_to' => 'nullable|exists:users,id',
-            'due_date' => 'nullable|date|after:today',
             'notes' => 'nullable|string|max:1000',
             'status' => [Rule::in(array_keys(self::STATUS_OPTIONS))],
             'priority' => [Rule::in(array_keys(self::PRIORITY_OPTIONS))],
@@ -216,50 +160,8 @@ class LegalCase extends Model
         ];
     }
 
-    /**
-     * Cek apakah kasus sudah terlambat
-     */
-    public function isOverdue(): bool
-    {
-        return $this->due_date && $this->due_date->isPast() && $this->progress_level < 4;
-    }
 
-    /**
-     * Hitung sisa hari deadline
-     */
-    public function getDaysUntilDue(): ?int
-    {
-        if (!$this->due_date) {
-            return null;
-        }
 
-        return now()->diffInDays($this->due_date, false);
-    }
-
-    /**
-     * Cek apakah kasus dalam zona bahaya (mendekati deadline)
-     */
-    public function isInDangerZone(): bool
-    {
-        $sisaHari = $this->getDaysUntilDue();
-        return $sisaHari !== null && $sisaHari <= 3 && $sisaHari >= 0;
-    }
-
-    /**
-     * Get progress level name
-     */
-    public function getProgressLevelNameAttribute(): string
-    {
-        return self::PROGRESS_LEVELS[$this->progress_level]['name'] ?? 'Tidak Diketahui';
-    }
-
-    /**
-     * Get progress level description
-     */
-    public function getProgressDescriptionAttribute(): string
-    {
-        return self::PROGRESS_LEVELS[$this->progress_level]['description'] ?? '';
-    }
 
     /**
      * Get case type name
@@ -306,7 +208,7 @@ class LegalCase extends Model
     public function scopeOverdue($query)
     {
         return $query->where('due_date', '<', now())
-                    ->where('progress_level', '<', 4);
+                    ->where('status', '!=', 'selesai');
     }
 
     /**
@@ -315,7 +217,7 @@ class LegalCase extends Model
     public function scopeInDangerZone($query)
     {
         return $query->whereBetween('due_date', [now(), now()->addDays(3)])
-                    ->where('progress_level', '<', 4);
+                    ->where('status', '!=', 'selesai');
     }
 
     /**
@@ -374,12 +276,17 @@ class LegalCase extends Model
         return $this->hasMany(CaseParty::class);
     }
 
+    public function feedbacks(): HasMany
+    {
+        return $this->hasMany(CaseFeedback::class);
+    }
+
     /**
      * Relationship dengan case type
      */
     public function caseType(): BelongsTo
     {
-        return $this->belongsTo(CaseType::class, 'case_type', 'code');
+        return $this->belongsTo(CaseType::class, 'case_type', 'id');
     }
 
     /**
@@ -389,7 +296,7 @@ class LegalCase extends Model
     {
         parent::boot();
 
-        // Generate kode kasus saat membuat kasus baru
+        // Generate kode sengketa saat membuat sengketa baru
         static::creating(function ($kasusHukum) {
             if (empty($kasusHukum->case_code)) {
                 $kasusHukum->case_code = $kasusHukum->generateCaseCode();
@@ -402,9 +309,23 @@ class LegalCase extends Model
         });
 
         // Log perubahan saat update
-        static::updating(function ($kasusHukum) {
-            if ($kasusHukum->isDirty('progress_level')) {
-                // Progress level berubah, akan dicatat di updateProgress method
+        static::updating(function ($legalCase) {
+            $fieldsToTrack = [
+                'status', 'assigned_to', 'title', 
+                'description', 'case_type', 'estimated_resolution_days'
+            ];
+
+            foreach ($fieldsToTrack as $field) {
+                if ($legalCase->isDirty($field)) {
+                    CaseStatusLog::create([
+                        'legal_case_id' => $legalCase->id,
+                        'user_id' => auth()->id() ?? 1, // fallback ke admin jika tidak ada auth
+                        'field_name' => $field,
+                        'old_value' => $legalCase->getOriginal($field),
+                        'new_value' => $legalCase->getAttribute($field),
+                        'notes' => "Perubahan {$field} oleh " . (auth()->user()->name ?? 'System')
+                    ]);
+                }
             }
         });
     }

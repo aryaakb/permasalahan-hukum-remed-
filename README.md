@@ -1,61 +1,170 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistem Manajemen Hukum BKK
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem Manajemen Permasalahan Hukum untuk PT BPR BKK PURWODADI (Perseroda) yang dibangun menggunakan Laravel.
 
-## About Laravel
+## Tentang Aplikasi
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Aplikasi ini adalah sistem manajemen kasus hukum yang dirancang khusus untuk PT BPR BKK PURWODADI (Perseroda). Sistem ini memungkinkan pengelolaan kasus hukum, dokumentasi, dan tracking status kasus secara terpusat dan terstruktur.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Fitur Utama
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Manajemen Kasus Hukum**: CRUD kasus hukum dengan sistem kode unik
+- **Kategorisasi Kasus**: Pengelompokan berdasarkan jenis kasus (perdata, pidana, dll)
+- **Tracking Status**: Pelacakan status kasus dari awal hingga selesai
+- **Manajemen Pihak Terkait**: Pencatatan penggugat, tergugat, dan pihak lainnya
+- **Sistem Dokumen**: Upload dan manajemen dokumen kasus
+- **Feedback System**: Sistem feedback untuk kasus
+- **Dashboard Analytics**: Overview dan statistik kasus
+- **User Management**: Manajemen pengguna dengan role-based access
+- **Reporting**: Generate laporan kasus dalam berbagai format
 
-## Learning Laravel
+### Teknologi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **Framework**: Laravel 12.x
+- **PHP**: 8.2+
+- **Frontend**: Blade Templates, Tailwind CSS, Alpine.js
+- **Database**: MySQL/SQLite
+- **Build Tool**: Vite
+- **PDF Generation**: DomPDF
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Instalasi
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Persyaratan
 
-## Laravel Sponsors
+- PHP 8.2 atau lebih tinggi
+- Composer
+- Node.js & NPM
+- Database (MySQL/PostgreSQL/SQLite)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### Langkah Instalasi
 
-### Premium Partners
+1. **Install dependencies**
+   ```bash
+   composer install
+   npm install
+   ```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+2. **Environment setup**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-## Contributing
+3. **Database setup**
+   - Konfigurasi database di file `.env`
+   - Jalankan migrasi:
+   ```bash
+   php artisan migrate --seed
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+4. **Build assets**
+   ```bash
+   npm run build
+   ```
 
-## Code of Conduct
+## Development
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Menjalankan Development Server
 
-## Security Vulnerabilities
+#### Local Development (Localhost)
+```bash
+# Opsi 1: Menggunakan composer (recommended)
+composer run dev
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# Opsi 2: Manual
+php artisan serve
+npm run dev
+```
 
-## License
+#### Server Network (Akses dari IP lain)
+```bash
+# Untuk akses dari jaringan lokal, tentukan host dan port
+php artisan serve --host=0.0.0.0 --port=8000
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# Atau dengan IP spesifik server
+php artisan serve --host=192.168.1.100 --port=8000
+
+# Jalankan Vite dengan network access
+npm run dev -- --host
+
+# Atau jalankan semua dengan composer
+composer run dev
+```
+
+**Catatan**: 
+- Pastikan firewall mengizinkan akses ke port yang digunakan
+- Ganti `192.168.1.100` dengan IP server yang sebenarnya
+- Untuk production, gunakan web server seperti Apache atau Nginx
+
+### Database
+
+- **Migrasi**: `php artisan migrate`
+- **Seed data**: `php artisan db:seed`
+- **Reset database**: `php artisan migrate:fresh --seed`
+
+### Testing
+
+```bash
+php artisan test
+```
+
+## Struktur Aplikasi
+
+### Models
+- `LegalCase`: Model utama untuk kasus hukum
+- `CaseType`: Jenis/kategori kasus
+- `CaseParty`: Pihak-pihak terkait kasus
+- `CaseDocument`: Dokumen-dokumen kasus
+- `CaseFeedback`: Feedback kasus
+- `CaseStatusLog`: Log perubahan status
+
+### Controllers
+- `LegalCaseController`: CRUD kasus hukum
+- `DashboardController`: Dashboard dan analytics
+- `DocumentController`: Manajemen dokumen
+- `ReportController`: Generate laporan
+- `AdminController`: Administrasi sistem
+
+### Views
+- `layouts/`: Template layout utama
+- `legal-cases/`: Views untuk manajemen kasus
+- `dashboard.blade.php`: Dashboard utama
+- `reports/`: Views untuk laporan
+
+## Konfigurasi Tema BKK
+
+Aplikasi menggunakan custom theme dengan warna korporat BKK:
+- **Primary Blue**: #3838A8
+- **Gold Yellow**: #FFD700
+- **CSS Theme**: `public/css/bkk-theme.css`
+
+## Fitur Keamanan
+
+- Authentication menggunakan Laravel Breeze
+- Authorization dengan Policies
+- CSRF Protection
+- SQL Injection Protection
+- XSS Protection
+
+## Deployment
+
+1. **Production build**
+   ```bash
+   npm run build
+   composer install --optimize-autoloader --no-dev
+   ```
+
+2. **Cache optimization**
+   ```bash
+   php artisan config:cache
+   php artisan route:cache
+   php artisan view:cache
+   ```
+
+3. **Set permissions**
+   ```bash
+   chmod -R 755 storage
+   chmod -R 755 bootstrap/cache
+   ```
+
+© 2025 PT BPR BKK PURWODADI (Perseroda)

@@ -1,72 +1,61 @@
-<nav x-data="{ open: false }" class="bkk-navbar">
+<nav x-data="{ open: false }" class="bkk-navbar sticky top-0 z-50">
     <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto px-2 sm:px-4 lg:px-6">
         <div class="flex justify-between h-16">
-            <div class="flex">
+            <div class="flex items-center flex-1">
                 <!-- Logo -->
-                <div class="shrink-0 flex items-center">
+                <div class="flex items-center flex-shrink-0">
                     <a href="{{ route('dashboard') }}" class="bkk-logo-container">
-                        <div class="text-4xl">😊</div>
+                        <img src="{{ asset('images/logo-bkk-png-21.png') }}" alt="BKK Jawa Tengah" class="h-10 w-auto mr-2">
                         <div class="bkk-brand-text">
-                            <div class="bkk-brand-main">Bank Tersenyum</div>
-                            <div class="bkk-brand-sub">PT Tersenyum Abadi</div>
+                            <div class="bkk-brand-main">BANK BKK</div>
+                            <div class="bkk-brand-sub">PT BPR BKK PURWODADI (Perseroda)</div>
                         </div>
                     </a>
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-2 sm:-my-px sm:ms-10 sm:flex">
+                <div class="hidden space-x-1 sm:-my-px sm:ms-4 md:flex">
                     <a href="{{ route('dashboard') }}" class="bkk-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        🏠 Dashboard
+                        <span class="lg:hidden">🏠</span>
+                        <span class="hidden lg:inline">🏠 Dashboard</span>
                     </a>
                     <a href="{{ route('legal-cases.index') }}" class="bkk-nav-link {{ request()->routeIs('legal-cases.*') ? 'active' : '' }}">
-                        ⚖️ Kasus Hukum
+                        <span class="lg:hidden">⚖️</span>
+                        <span class="hidden lg:inline">⚖️ Kasus Hukum</span>
+                    </a>
+                    <a href="{{ route('perikatan.index') }}" class="bkk-nav-link {{ request()->routeIs('perikatan.*') ? 'active' : '' }}">
+                        <span class="lg:hidden">📄</span>
+                        <span class="hidden lg:inline">📄 Perikatan</span>
                     </a>
                     @if(in_array(auth()->user()->role, ['admin', 'manager']))
                         <a href="{{ route('case-types.index') }}" class="bkk-nav-link {{ request()->routeIs('case-types.*') ? 'active' : '' }}">
-                            📋 Jenis Kasus
+                            <span class="lg:hidden">📋</span>
+                            <span class="hidden lg:inline">📋 Jenis</span>
+                            <span class="hidden xl:inline">Sengketa</span>
                         </a>
                     @endif
                     @if(auth()->user()->role === 'admin')
                         <a href="{{ route('users.index') }}" class="bkk-nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
-                            👥 Pengguna
+                            <span class="lg:hidden">👥</span>
+                            <span class="hidden lg:inline">👥 Pengguna</span>
+                        </a>
+                        <a href="{{ route('admin.database.index') }}" class="bkk-nav-link {{ request()->routeIs('admin.database.*') ? 'active' : '' }}">
+                            <span class="lg:hidden">🛠️</span>
+                            <span class="hidden lg:inline">🛠️ Database</span>
                         </a>
                     @endif
                 </div>
             </div>
 
-            <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="bkk-user-dropdown inline-flex items-center text-sm leading-4 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
-
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                        </button>
-                    </x-slot>
-
-                    <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
-
-                        <!-- Authentication -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
+            <!-- Logout Button -->
+            <div class="hidden sm:flex sm:items-center sm:ms-6 flex-shrink-0">
+                <form method="POST" action="{{ route('logout') }}" class="inline">
+                    @csrf
+                    <button type="submit" class="bkk-nav-link">
+                        🚪 Logout
+                    </button>
+                </form>
             </div>
 
             <!-- Hamburger -->
@@ -90,14 +79,20 @@
             <a href="{{ route('legal-cases.index') }}" class="bkk-mobile-link {{ request()->routeIs('legal-cases.*') ? 'active' : '' }} block">
                 ⚖️ Kasus Hukum
             </a>
+            <a href="{{ route('perikatan.index') }}" class="bkk-mobile-link {{ request()->routeIs('perikatan.*') ? 'active' : '' }} block">
+                📄 Perikatan
+            </a>
             @if(in_array(auth()->user()->role, ['admin', 'manager']))
                 <a href="{{ route('case-types.index') }}" class="bkk-mobile-link {{ request()->routeIs('case-types.*') ? 'active' : '' }} block">
-                    📋 Jenis Kasus
+                    📋 Jenis Sengketa
                 </a>
             @endif
             @if(auth()->user()->role === 'admin')
                 <a href="{{ route('users.index') }}" class="bkk-mobile-link {{ request()->routeIs('users.*') ? 'active' : '' }} block">
                     👥 Pengguna
+                </a>
+                <a href="{{ route('admin.database.index') }}" class="bkk-mobile-link {{ request()->routeIs('admin.database.*') ? 'active' : '' }} block">
+                    🛠️ Database
                 </a>
             @endif
         </div>

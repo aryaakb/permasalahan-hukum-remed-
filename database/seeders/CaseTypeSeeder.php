@@ -14,6 +14,9 @@ class CaseTypeSeeder extends Seeder
      */
     public function run(): void
     {
+        // Clear existing case types
+        CaseType::truncate();
+        
         // Get first admin user or create one if doesn't exist
         $admin = User::where('role', 'admin')->first();
         if (!$admin) {
@@ -26,52 +29,46 @@ class CaseTypeSeeder extends Seeder
 
         $caseTypes = [
             [
-                'code' => 'KB',
-                'name' => 'Kredit Bermasalah',
-                'description' => 'Kasus terkait kredit yang mengalami masalah pembayaran, macet, atau sengketa.',
+                'code' => 'PERDATA',
+                'name' => 'Perdata',
+                'description' => 'Semua kasus hukum perdata dan umum.',
                 'sort_order' => 1,
             ],
             [
-                'code' => 'KL',
-                'name' => 'Kredit Lancar',
-                'description' => 'Kasus terkait kredit yang berjalan lancar namun memerlukan perhatian hukum.',
+                'code' => 'PIDANA',
+                'name' => 'Pidana',
+                'description' => 'Kasus hukum pidana dan tindak pidana.',
                 'sort_order' => 2,
             ],
             [
-                'code' => 'SP',
-                'name' => 'Sengketa Perdata',
-                'description' => 'Sengketa perdata yang melibatkan bank dengan pihak ketiga.',
+                'code' => 'LELANG',
+                'name' => 'Lelang',
+                'description' => 'Sengketa terkait lelang dan eksekusi.',
                 'sort_order' => 3,
             ],
             [
-                'code' => 'KP',
-                'name' => 'Kasus Pidana',
-                'description' => 'Kasus pidana yang berkaitan dengan operasional bank.',
+                'code' => 'AYDA',
+                'name' => 'Ayda',
+                'description' => 'Sengketa kategori Ayda.',
                 'sort_order' => 4,
             ],
             [
-                'code' => 'JM',
-                'name' => 'Jaminan',
-                'description' => 'Kasus terkait pengelolaan, eksekusi, atau sengketa jaminan kredit.',
+                'code' => 'MOU',
+                'name' => 'MOU',
+                'description' => 'Memorandum of Understanding (MOU) dan perjanjian kerjasama.',
                 'sort_order' => 5,
             ],
             [
-                'code' => 'LG',
-                'name' => 'Legal Opinion',
-                'description' => 'Permintaan pendapat hukum dan konsultasi legal.',
+                'code' => 'KONTRAK',
+                'name' => 'Kontrak',
+                'description' => 'Kontrak dan perjanjian bisnis.',
                 'sort_order' => 6,
             ],
             [
-                'code' => 'KT',
-                'name' => 'Kontrak',
-                'description' => 'Review, pembuatan, dan sengketa kontrak atau perjanjian.',
+                'code' => 'LAINNYA',
+                'name' => 'Lainnya',
+                'description' => 'Sengketa lainnya yang tidak termasuk kategori di atas.',
                 'sort_order' => 7,
-            ],
-            [
-                'code' => 'LL',
-                'name' => 'Lain-lain',
-                'description' => 'Kasus hukum lainnya yang tidak termasuk dalam kategori di atas.',
-                'sort_order' => 99,
             ],
         ];
 

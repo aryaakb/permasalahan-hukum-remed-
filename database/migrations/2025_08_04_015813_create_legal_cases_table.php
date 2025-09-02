@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('legal_cases', function (Blueprint $table) {
             $table->id();
-            $table->string('case_code')->unique()->comment('Kode kasus format PREFIX-YYYY-MM-XXX');
-            $table->enum('case_type', ['KB', 'SN', 'CP', 'FR', 'LN'])->comment('Jenis kasus: KB=Kredit Bermasalah, SN=Sengketa Nasabah, CP=Compliance, FR=Fraud, LN=Lainnya');
+            $table->string('case_code')->unique()->comment('Kode sengketa format PREFIX-YYYY-MM-XXX');
+            $table->enum('case_type', ['KB', 'SN', 'CP', 'FR', 'LN'])->comment('Jenis sengketa: KB=Kredit Bermasalah, SN=Sengketa Nasabah, CP=Compliance, FR=Fraud, LN=Lainnya');
             $table->string('title')->comment('Judul kasus');
             $table->text('description')->comment('Deskripsi detail kasus');
             $table->enum('progress_level', [1, 2, 3, 4])->default(1)->comment('Level progress: 1=Inisiasi, 2=Investigasi, 3=Penanganan, 4=Selesai');

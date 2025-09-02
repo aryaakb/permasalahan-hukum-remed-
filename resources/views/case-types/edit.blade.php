@@ -3,7 +3,7 @@
         <div class="flex justify-between items-center">
             <div>
                 <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                    Edit Jenis Kasus: {{ $caseType->name }}
+                    Edit Jenis Sengketa: {{ $caseType->name }}
                 </h2>
                 <p class="text-sm text-gray-600 mt-1">
                     Kode: {{ $caseType->code }} • Dibuat {{ $caseType->created_at->format('d M Y H:i') }}
@@ -57,17 +57,17 @@
                             <!-- Code -->
                             <div>
                                 <label for="code" class="block text-sm font-medium text-gray-700 mb-1">
-                                    Kode Jenis Kasus <span class="text-red-500">*</span>
+                                    Kode Jenis Sengketa <span class="text-red-500">*</span>
                                 </label>
                                 <input type="text" id="code" name="code" value="{{ old('code', $caseType->code) }}" required
                                        placeholder="Contoh: KB, KL, KP"
                                        class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 uppercase">
                                 <p class="mt-1 text-sm text-gray-500">
-                                    Maksimal 10 huruf kapital, tanpa spasi. Digunakan untuk kode kasus (contoh: KB-2025-01-001)
+                                    Maksimal 10 huruf kapital, tanpa spasi. Digunakan untuk kode sengketa (contoh: KB-2025-01-001)
                                 </p>
                                 @if($caseType->legalCases->count() > 0)
                                     <p class="mt-1 text-sm text-orange-600">
-                                        ⚠️ Hati-hati mengubah kode, sudah digunakan di {{ $caseType->legalCases->count() }} kasus
+                                        ⚠️ Hati-hati mengubah kode, sudah digunakan di {{ $caseType->legalCases->count() }} sengketa
                                     </p>
                                 @endif
                             </div>
@@ -89,20 +89,39 @@
                         <!-- Name -->
                         <div>
                             <label for="name" class="block text-sm font-medium text-gray-700 mb-1">
-                                Nama Jenis Kasus <span class="text-red-500">*</span>
+                                Nama Jenis Sengketa <span class="text-red-500">*</span>
                             </label>
                             <input type="text" id="name" name="name" value="{{ old('name', $caseType->name) }}" required
                                    placeholder="Contoh: Kredit Bermasalah, Kredit Lancar, dll"
                                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                         </div>
 
+                        <!-- Category -->
+                        <div>
+                            <label for="category" class="block text-sm font-medium text-gray-700 mb-1">
+                                Kategori <span class="text-red-500">*</span>
+                            </label>
+                            <select id="category" name="category" required
+                                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                <option value="hukum" {{ old('category', $caseType->category) === 'hukum' ? 'selected' : '' }}>
+                                    ⚖️ Kasus Hukum
+                                </option>
+                                <option value="perikatan" {{ old('category', $caseType->category) === 'perikatan' ? 'selected' : '' }}>
+                                    📄 Perikatan
+                                </option>
+                            </select>
+                            <p class="mt-1 text-sm text-gray-500">
+                                Pilih apakah jenis sengketa ini untuk Kasus Hukum atau Perikatan
+                            </p>
+                        </div>
+
                         <!-- Description -->
                         <div>
                             <label for="description" class="block text-sm font-medium text-gray-700 mb-1">
-                                Deskripsi Jenis Kasus
+                                Deskripsi Jenis Sengketa
                             </label>
                             <textarea id="description" name="description" rows="4"
-                                      placeholder="Jelaskan detail mengenai jenis kasus ini..."
+                                      placeholder="Jelaskan detail mengenai jenis sengketa ini..."
                                       class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">{{ old('description', $caseType->description) }}</textarea>
                         </div>
 
@@ -117,7 +136,7 @@
                                 </label>
                             </div>
                             <p class="mt-1 text-sm text-gray-500">
-                                Jenis kasus yang aktif akan muncul dalam pilihan saat membuat kasus baru
+                                Jenis sengketa yang aktif akan muncul dalam pilihan saat membuat sengketa baru
                             </p>
                         </div>
 
@@ -130,11 +149,11 @@
                                     </div>
                                     <div class="ml-3">
                                         <h3 class="text-sm font-medium text-yellow-800">
-                                            Jenis Kasus Sedang Digunakan
+                                            Jenis Sengketa Sedang Digunakan
                                         </h3>
                                         <div class="mt-2 text-sm text-yellow-700">
-                                            <p>Jenis kasus ini saat ini digunakan oleh <strong>{{ $caseType->legalCases->count() }} kasus hukum</strong>.</p>
-                                            <p class="mt-1">Perubahan yang Anda lakukan akan mempengaruhi semua kasus yang menggunakan jenis ini.</p>
+                                            <p>Jenis sengketa ini saat ini digunakan oleh <strong>{{ $caseType->legalCases->count() }} kasus hukum</strong>.</p>
+                                            <p class="mt-1">Perubahan yang Anda lakukan akan mempengaruhi semua sengketa yang menggunakan jenis ini.</p>
                                         </div>
                                     </div>
                                 </div>

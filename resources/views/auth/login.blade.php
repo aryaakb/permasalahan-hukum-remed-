@@ -4,8 +4,8 @@
 
     <!-- Welcome Message -->
     <div class="text-center mb-6">
-        <h2 class="text-xl font-semibold text-blue-900 mb-2">Selamat Datang</h2>
-        <p class="text-sm text-gray-600">Silakan masuk ke Sistem Manajemen Hukum</p>
+        <h3 class="text-lg font-semibold text-white drop-shadow mb-2">Selamat Datang</h3>
+        <p class="text-sm text-white/80">Silakan masuk untuk mengakses sistem</p>
     </div>
 
     <form method="POST" action="{{ route('login') }}" class="space-y-6">
@@ -13,11 +13,11 @@
 
         <!-- Email Address -->
         <div>
-            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
+            <label for="email" class="block text-sm font-medium text-white drop-shadow mb-1">
                 📧 Email
             </label>
             <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username"
-                   class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                   class="w-full rounded-lg bg-white/30 border-white/50 shadow-sm focus:border-white focus:ring-white/50 text-white placeholder:text-white/70 backdrop-blur-sm"
                    placeholder="Masukkan email Anda">
             @if($errors->get('email'))
                 <div class="mt-2 text-sm text-red-600">
@@ -30,11 +30,11 @@
 
         <!-- Password -->
         <div>
-            <label for="password" class="block text-sm font-medium text-gray-700 mb-1">
+            <label for="password" class="block text-sm font-medium text-white drop-shadow mb-1">
                 🔒 Password
             </label>
             <input id="password" type="password" name="password" required autocomplete="current-password"
-                   class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                   class="w-full rounded-lg bg-white/30 border-white/50 shadow-sm focus:border-white focus:ring-white/50 text-white placeholder:text-white/70 backdrop-blur-sm"
                    placeholder="Masukkan password Anda">
             @if($errors->get('password'))
                 <div class="mt-2 text-sm text-red-600">
@@ -48,8 +48,8 @@
         <!-- Remember Me -->
         <div class="flex items-center">
             <input id="remember_me" type="checkbox" name="remember" 
-                   class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
-            <label for="remember_me" class="ml-2 block text-sm text-gray-700">
+                   class="h-4 w-4 text-yellow-500 focus:ring-yellow-500/50 border-white/50 rounded bg-white/30 backdrop-blur-sm">
+            <label for="remember_me" class="ml-2 block text-sm text-white drop-shadow">
                 Ingat saya
             </label>
         </div>
@@ -57,31 +57,12 @@
         <!-- Submit Button -->
         <div>
             <button type="submit" 
-                    class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out">
+                    class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-yellow-500 hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500 transition duration-150 ease-in-out">
                 🚀 Masuk ke Sistem
             </button>
         </div>
 
-        <!-- Forgot Password Link -->
-        @if (Route::has('password.request'))
-            <div class="text-center">
-                <a href="{{ route('password.request') }}" 
-                   class="text-sm text-blue-600 hover:text-blue-500 transition duration-150 ease-in-out">
-                    Lupa password?
-                </a>
-            </div>
-        @endif
+
     </form>
 
-    <!-- Footer Info -->
-    <div class="mt-6 text-center">
-        <div class="border-t border-gray-200 pt-4">
-            <p class="text-xs text-gray-500">
-                © {{ date('Y') }} PT Tersenyum Abadi
-            </p>
-            <p class="text-xs text-gray-400 mt-1">
-                Sistem Manajemen Hukum v1.0
-            </p>
-        </div>
-    </div>
 </x-guest-layout>

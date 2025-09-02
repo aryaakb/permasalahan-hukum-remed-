@@ -15,7 +15,8 @@ class CaseTypeController extends Controller
     {
         $this->authorize('viewAny', CaseType::class);
 
-        $query = CaseType::with(['creator', 'updater'])->ordered();
+        $query = CaseType::with(['creator', 'updater'])
+            ->ordered();
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -28,6 +29,10 @@ class CaseTypeController extends Controller
 
         if ($request->filled('status')) {
             $query->where('is_active', $request->status === 'active');
+        }
+
+        if ($request->filled('category')) {
+            $query->where('category', $request->category);
         }
 
         $caseTypes = $query->paginate(15);
@@ -56,11 +61,14 @@ class CaseTypeController extends Controller
             'code' => 'required|string|max:10|unique:case_types,code|regex:/^[A-Z]{1,10}$/',
             'name' => 'required|string|max:100',
             'description' => 'nullable|string',
+            'category' => 'required|in:hukum,perikatan',
             'is_active' => 'boolean',
             'sort_order' => 'integer|min:0',
         ], [
             'code.regex' => 'Kode harus berupa huruf kapital tanpa spasi atau karakter khusus.',
-            'code.unique' => 'Kode jenis kasus sudah digunakan.',
+            'code.unique' => 'Kode jenis sengketa sudah digunakan.',
+            'category.required' => 'Kategori harus dipilih.',
+            'category.in' => 'Kategori tidak valid.',
         ]);
 
         $validated['is_active'] = $request->has('is_active');
@@ -68,7 +76,7 @@ class CaseTypeController extends Controller
         $caseType = CaseType::create($validated);
 
         return redirect()->route('case-types.index')
-            ->with('success', 'Jenis kasus "' . $caseType->name . '" berhasil ditambahkan.');
+            ->with('success', 'Jenis sengketa "' . $caseType->name . '" berhasil ditambahkan.');
     }
 
     /**
@@ -106,11 +114,14 @@ class CaseTypeController extends Controller
             'code' => ['required', 'string', 'max:10', 'regex:/^[A-Z]{1,10}$/', Rule::unique('case_types', 'code')->ignore($caseType)],
             'name' => 'required|string|max:100',
             'description' => 'nullable|string',
+            'category' => 'required|in:hukum,perikatan',
             'is_active' => 'boolean',
             'sort_order' => 'integer|min:0',
         ], [
             'code.regex' => 'Kode harus berupa huruf kapital tanpa spasi atau karakter khusus.',
-            'code.unique' => 'Kode jenis kasus sudah digunakan.',
+            'code.unique' => 'Kode jenis sengketa sudah digunakan.',
+            'category.required' => 'Kategori harus dipilih.',
+            'category.in' => 'Kategori tidak valid.',
         ]);
 
         $validated['is_active'] = $request->has('is_active');
@@ -118,7 +129,7 @@ class CaseTypeController extends Controller
         $caseType->update($validated);
 
         return redirect()->route('case-types.index')
-            ->with('success', 'Jenis kasus "' . $caseType->name . '" berhasil diperbarui.');
+            ->with('success', 'Jenis sengketa "' . $caseType->name . '" berhasil diperbarui.');
     }
 
     /**
@@ -130,14 +141,14 @@ class CaseTypeController extends Controller
 
         // Check if case type is used by any legal cases
         if ($caseType->legalCases()->exists()) {
-            return back()->withErrors(['error' => 'Jenis kasus tidak dapat dihapus karena masih digunakan oleh kasus hukum.']);
+            return back()->withErrors(['error' => 'Jenis sengketa tidak dapat dihapus karena masih digunakan oleh kasus hukum.']);
         }
 
         $name = $caseType->name;
         $caseType->delete();
 
         return redirect()->route('case-types.index')
-            ->with('success', 'Jenis kasus "' . $name . '" berhasil dihapus.');
+            ->with('success', 'Jenis sengketa "' . $name . '" berhasil dihapus.');
     }
 
     /**
@@ -152,6 +163,6 @@ class CaseTypeController extends Controller
 
         $status = $caseType->is_active ? 'diaktifkan' : 'dinonaktifkan';
 
-        return back()->with('success', 'Jenis kasus "' . $caseType->name . '" berhasil ' . $status . '.');
+        return back()->with('success', 'Jenis sengketa "' . $caseType->name . '" berhasil ' . $status . '.');
     }
 }

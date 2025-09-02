@@ -4,12 +4,20 @@
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
                 Daftar Kasus Hukum
             </h2>
-            @can('create', App\Models\LegalCase::class)
-                <a href="{{ route('legal-cases.create') }}" 
-                   class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-                    + Tambah Kasus Baru
-                </a>
-            @endcan
+            <div class="flex space-x-2">
+                @can('create', App\Models\LegalCase::class)
+                    <a href="{{ route('legal-cases.create') }}" 
+                       class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                        + Tambah Sengketa Baru
+                    </a>
+                @endcan
+                @if(auth()->user()->role === 'admin')
+                    <a href="{{ route('admin.case-codes') }}" 
+                       class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
+                        🔐 Lihat Kode Sengketa
+                    </a>
+                @endif
+            </div>
         </div>
     </x-slot>
 
@@ -20,36 +28,25 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
                 <div class="p-6">
                     <form method="GET" action="{{ route('legal-cases.index') }}" class="space-y-4">
-                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
                             <!-- Search -->
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Cari Kasus</label>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Cari Sengketa</label>
                                 <input type="text" name="search" value="{{ request('search') }}" 
-                                       placeholder="Kode kasus, judul, atau deskripsi..."
+                                       placeholder="Ketik untuk mencari sengketa..."
+                                       oninput="autoSearch()"
                                        class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                             </div>
                             
                             <!-- Case Type Filter -->
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Kasus</label>
-                                <select name="case_type" class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                                    <option value="">Semua Jenis</option>
-                                    @foreach(\App\Models\LegalCase::CASE_TYPES as $key => $name)
-                                        <option value="{{ $key }}" {{ request('case_type') == $key ? 'selected' : '' }}>
-                                            {{ $name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            
-                            <!-- Progress Level Filter -->
-                            <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Level Progress</label>
-                                <select name="progress_level" class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                                    <option value="">Semua Level</option>
-                                    @foreach(\App\Models\LegalCase::PROGRESS_LEVELS as $level => $data)
-                                        <option value="{{ $level }}" {{ request('progress_level') == $level ? 'selected' : '' }}>
-                                            {{ $data['name'] }} ({{ $data['percentage'] }}%)
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Kategori Sengketa</label>
+                                <select name="case_type" onchange="this.form.submit()" class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                    <option value="">Pilih Kategori Sengketa</option>
+                                    <option value="SEMUA" {{ request('case_type') == 'SEMUA' ? 'selected' : '' }}>📋 Semua Sengketa ({{ $totalCasesCount }} sengketa)</option>
+                                    @foreach($caseTypes as $caseType)
+                                        <option value="{{ $caseType->code }}" {{ request('case_type') == $caseType->code ? 'selected' : '' }}>
+                                            {{ $caseType->name }} ({{ $caseType->legal_cases_count }} kasus)
                                         </option>
                                     @endforeach
                                 </select>
@@ -58,13 +55,44 @@
                             <!-- Status Filter -->
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                                <select name="status" class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                <select name="status" onchange="this.form.submit()" class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
                                     <option value="">Semua Status</option>
                                     @foreach(\App\Models\LegalCase::STATUS_OPTIONS as $key => $name)
                                         <option value="{{ $key }}" {{ request('status') == $key ? 'selected' : '' }}>
                                             {{ $name }}
                                         </option>
                                     @endforeach
+                                </select>
+                            </div>
+                            
+                            <!-- Month Filter -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Bulan</label>
+                                <select name="month" onchange="this.form.submit()" class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                    <option value="">Semua Bulan</option>
+                                    <option value="01" {{ request('month') == '01' ? 'selected' : '' }}>Januari</option>
+                                    <option value="02" {{ request('month') == '02' ? 'selected' : '' }}>Februari</option>
+                                    <option value="03" {{ request('month') == '03' ? 'selected' : '' }}>Maret</option>
+                                    <option value="04" {{ request('month') == '04' ? 'selected' : '' }}>April</option>
+                                    <option value="05" {{ request('month') == '05' ? 'selected' : '' }}>Mei</option>
+                                    <option value="06" {{ request('month') == '06' ? 'selected' : '' }}>Juni</option>
+                                    <option value="07" {{ request('month') == '07' ? 'selected' : '' }}>Juli</option>
+                                    <option value="08" {{ request('month') == '08' ? 'selected' : '' }}>Agustus</option>
+                                    <option value="09" {{ request('month') == '09' ? 'selected' : '' }}>September</option>
+                                    <option value="10" {{ request('month') == '10' ? 'selected' : '' }}>Oktober</option>
+                                    <option value="11" {{ request('month') == '11' ? 'selected' : '' }}>November</option>
+                                    <option value="12" {{ request('month') == '12' ? 'selected' : '' }}>Desember</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Year Filter -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Tahun</label>
+                                <select name="year" onchange="this.form.submit()" class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                    <option value="">Semua Tahun</option>
+                                    @for($y = date('Y'); $y >= 2020; $y--)
+                                        <option value="{{ $y }}" {{ request('year') == $y ? 'selected' : '' }}>{{ $y }}</option>
+                                    @endfor
                                 </select>
                             </div>
                         </div>
@@ -77,6 +105,9 @@
                                 <a href="{{ route('legal-cases.index') }}" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
                                     ⟲ Reset
                                 </a>
+                                <button type="button" onclick="exportToPDF()" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">
+                                    📄 Ekspor PDF
+                                </button>
                             </div>
                             <div class="text-sm text-gray-600">
                                 Total: {{ $cases->total() }} kasus
@@ -89,33 +120,36 @@
             <!-- Cases Table -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
+                    <table class="min-w-full table-auto border-collapse border border-gray-300">
                         <thead class="bg-gray-50">
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Kode Kasus
+                                <th class="border border-gray-300 px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Kode Sengketa
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th class="border border-gray-300 px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Judul & Jenis
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Progress
+                                <th class="border border-gray-300 px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Status
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Penugasan
+                                <th class="border border-gray-300 px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Penggugat
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Deadline
+                                <th class="border border-gray-300 px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Tergugat
                                 </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th class="border border-gray-300 px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Tanggal Register
+                                </th>
+                                <th class="border border-gray-300 px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Aksi
                                 </th>
                             </tr>
                         </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
+                        <tbody class="bg-white">
                             @forelse($cases as $case)
                                 <tr class="hover:bg-gray-50">
-                                    <td class="px-6 py-4 whitespace-nowrap">
+                                    <td class="border border-gray-300 px-6 py-4 whitespace-nowrap">
                                         <div class="flex items-center">
                                             <div>
                                                 <div class="text-sm font-medium text-gray-900">
@@ -128,7 +162,7 @@
                                         </div>
                                     </td>
                                     
-                                    <td class="px-6 py-4">
+                                    <td class="border border-gray-300 px-6 py-4">
                                         <div class="text-sm font-medium text-gray-900 mb-1">
                                             {{ Str::limit($case->title, 40) }}
                                         </div>
@@ -148,90 +182,66 @@
                                         </div>
                                     </td>
                                     
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-center">
-                                            <div class="w-full mr-2">
-                                                <div class="flex items-center justify-between mb-1">
-                                                    <span class="text-xs font-medium text-gray-700">
-                                                        {{ $case->progress_level_name }}
-                                                    </span>
-                                                    <span class="text-xs text-gray-500">
-                                                        {{ $case->progress_percentage }}%
-                                                    </span>
-                                                </div>
-                                                <div class="w-full bg-gray-200 rounded-full h-2">
-                                                    @php
-                                                        $colors = [1 => 'yellow', 2 => 'blue', 3 => 'orange', 4 => 'green'];
-                                                        $color = $colors[$case->progress_level];
-                                                    @endphp
-                                                    <div class="bg-{{ $color }}-500 h-2 rounded-full" 
-                                                         style="width: {{ $case->progress_percentage }}%"></div>
-                                                </div>
-                                            </div>
+                                    <td class="border border-gray-300 px-6 py-4 text-center">
+                                        @php
+                                            $statusColors = [
+                                                'aktif' => 'bg-green-100 text-green-800',
+                                                'ditutup' => 'bg-gray-100 text-gray-800',
+                                                'ditangguhkan' => 'bg-yellow-100 text-yellow-800',
+                                                'menunggu_dokumen' => 'bg-blue-100 text-blue-800'
+                                            ];
+                                        @endphp
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $statusColors[$case->status] ?? 'bg-gray-100 text-gray-800' }}">
+                                            {{ $case->status_name }}
+                                        </span>
+                                    </td>
+                                    
+                                    <td class="border border-gray-300 px-6 py-4 text-sm text-gray-900">
+                                        @php
+                                            $penggugat = $case->parties->where('party_type', 'penggugat')->first();
+                                        @endphp
+                                        
+                                        @if($penggugat)
+                                            <span class="text-sm">{{ $penggugat->name }}</span>
+                                        @else
+                                            <span class="text-gray-400 italic">-</span>
+                                        @endif
+                                    </td>
+                                    
+                                    <td class="border border-gray-300 px-6 py-4 text-sm text-gray-900">
+                                        @php
+                                            $tergugat = $case->parties->where('party_type', 'tergugat')->first();
+                                        @endphp
+                                        
+                                        @if($tergugat)
+                                            <span class="text-sm">{{ $tergugat->name }}</span>
+                                        @else
+                                            <span class="text-gray-400 italic">-</span>
+                                        @endif
+                                    </td>
+                                    
+                                    <td class="border border-gray-300 px-6 py-4 whitespace-nowrap text-sm text-center">
+                                        <span class="text-gray-900 font-medium">
+                                            {{ $case->created_at->format('d/m/Y') }}
+                                        </span>
+                                        <div class="text-xs text-gray-500">
+                                            {{ $case->created_at->format('H:i') }}
                                         </div>
                                     </td>
                                     
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                        @if($case->assignedUser)
-                                            <div class="flex items-center">
-                                                <div class="flex-shrink-0 h-8 w-8">
-                                                    <div class="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center">
-                                                        <span class="text-xs font-medium text-white">
-                                                            {{ substr($case->assignedUser->name, 0, 1) }}
-                                                        </span>
-                                                    </div>
-                                                </div>
-                                                <div class="ml-2">
-                                                    <div class="text-sm font-medium text-gray-900">
-                                                        {{ $case->assignedUser->name }}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        @else
-                                            <span class="text-gray-400 italic">Belum ditugaskan</span>
-                                        @endif
-                                    </td>
-                                    
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                        @if($case->due_date)
-                                            @if($case->isOverdue())
-                                                <span class="text-red-600 font-medium">
-                                                    ⚠️ {{ $case->due_date->format('d/m/Y') }}
-                                                </span>
-                                                <div class="text-xs text-red-500">
-                                                    Terlambat {{ abs($case->getDaysUntilDue()) }} hari
-                                                </div>
-                                            @elseif($case->isInDangerZone())
-                                                <span class="text-orange-600 font-medium">
-                                                    ⏰ {{ $case->due_date->format('d/m/Y') }}
-                                                </span>
-                                                <div class="text-xs text-orange-500">
-                                                    Sisa {{ $case->getDaysUntilDue() }} hari
-                                                </div>
-                                            @else
-                                                <span class="text-gray-600">
-                                                    {{ $case->due_date->format('d/m/Y') }}
-                                                </span>
-                                                <div class="text-xs text-gray-500">
-                                                    Sisa {{ $case->getDaysUntilDue() }} hari
-                                                </div>
-                                            @endif
-                                        @else
-                                            <span class="text-gray-400 italic">Tidak ada deadline</span>
-                                        @endif
-                                    </td>
-                                    
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <td class="border border-gray-300 px-6 py-4 whitespace-nowrap text-sm font-medium">
                                         <div class="flex space-x-2">
                                             <a href="{{ route('legal-cases.show', $case) }}" 
                                                class="text-blue-600 hover:text-blue-900">
                                                 👁️ Lihat
                                             </a>
                                             @can('update', $case)
-                                                <a href="{{ route('legal-cases.edit', $case) }}" 
-                                                   class="text-indigo-600 hover:text-indigo-900">
-                                                    ✏️ Edit
-                                                </a>
+                                                @if(auth()->user()->role === 'admin')
+                                                    <a href="{{ route('legal-cases.edit', $case) }}" 
+                                                       class="text-indigo-600 hover:text-indigo-900">
+                                                        ✏️ Edit
+                                                    </a>
+                                                @endif
                                             @endcan
                                             @can('delete', $case)
                                                 <form method="POST" action="{{ route('legal-cases.destroy', $case) }}" 
@@ -249,19 +259,36 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="px-6 py-12 text-center">
+                                    <td colspan="7" class="border border-gray-300 px-6 py-12 text-center">
                                         <div class="text-gray-500">
-                                            <div class="text-2xl mb-2">📂</div>
-                                            <div class="text-lg font-medium mb-1">Belum ada kasus hukum</div>
-                                            <div class="text-sm">
-                                                @can('create', App\Models\LegalCase::class)
-                                                    <a href="{{ route('legal-cases.create') }}" class="text-blue-600 hover:text-blue-800">
-                                                        Buat kasus pertama →
-                                                    </a>
-                                                @else
-                                                    Hubungi admin untuk membuat kasus baru
-                                                @endif
-                                            </div>
+                                            @if(!request('case_type'))
+                                                <div class="text-4xl mb-4">🔍</div>
+                                                <div class="text-lg font-medium mb-2">Pilih Jenis Sengketa</div>
+                                                <div class="text-sm mb-4">
+                                                    Silakan pilih jenis sengketa di filter atas untuk menampilkan daftar kasus
+                                                </div>
+                                                <div class="text-xs text-gray-400">
+                                                    💡 Tip: Pilih "Perdata" untuk melihat semua kasus
+                                                </div>
+                                            @else
+                                                <div class="text-2xl mb-2">📂</div>
+                                                <div class="text-lg font-medium mb-1">
+                                                    @if(request('case_type') == 'PERDATA')
+                                                        Belum ada kasus hukum
+                                                    @else
+                                                        Belum ada kasus {{ \App\Models\LegalCase::CASE_CLASSIFICATIONS[request('case_type')] ?? request('case_type') }}
+                                                    @endif
+                                                </div>
+                                                <div class="text-sm">
+                                                    @can('create', App\Models\LegalCase::class)
+                                                        <a href="{{ route('legal-cases.create') }}" class="text-blue-600 hover:text-blue-800">
+                                                            Buat kasus pertama →
+                                                        </a>
+                                                    @else
+                                                        Hubungi admin untuk membuat sengketa baru
+                                                    @endif
+                                                </div>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>
@@ -277,4 +304,49 @@
             </div>
         </div>
     </div>
+
+    <script>
+        let searchTimeout;
+        
+        function autoSearch() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(function() {
+                document.querySelector('form').submit();
+            }, 500);
+        }
+
+        function exportToPDF() {
+            // Get current filter values directly from form elements
+            const form = document.querySelector('form');
+            const params = new URLSearchParams();
+            
+            // Get all form inputs
+            const inputs = form.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                if (input.value && input.value !== '') {
+                    params.append(input.name, input.value);
+                    console.log(`Added parameter: ${input.name} = ${input.value}`);
+                }
+            });
+            
+            // Add date range only if month/year are not specified
+            if (!params.get('month') && !params.get('year')) {
+                const today = new Date().toISOString().split('T')[0];
+                const lastMonth = new Date();
+                lastMonth.setMonth(lastMonth.getMonth() - 1);
+                const fromDate = lastMonth.toISOString().split('T')[0];
+                
+                params.append('date_from', fromDate);
+                params.append('date_to', today);
+            }
+            
+            // Debug - log all parameters
+            console.log('All export parameters:', params.toString());
+            
+            // Open PDF export in new tab
+            const exportUrl = '{{ route("reports.legal-cases-pdf") }}?' + params.toString();
+            console.log('Export URL:', exportUrl);
+            window.open(exportUrl, '_blank');
+        }
+    </script>
 </x-app-layout>

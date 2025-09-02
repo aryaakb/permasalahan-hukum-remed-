@@ -60,11 +60,11 @@ class DocumentController extends Controller
     {
         $this->authorize('view', $document->legalCase);
         
-        if (!Storage::disk('local')->exists($document->file_path)) {
+        if (!Storage::disk('public')->exists($document->file_path)) {
             return back()->with('error', 'File tidak ditemukan');
         }
 
-        return Storage::disk('local')->download(
+        return Storage::disk('public')->download(
             $document->file_path,
             $document->original_filename
         );

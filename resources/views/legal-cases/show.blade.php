@@ -11,9 +11,17 @@
             </div>
             <div class="flex space-x-2">
                 @can('update', $legalCase)
-                    <a href="{{ route('legal-cases.edit', $legalCase) }}" 
-                       class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-                        ✏️ Edit
+                    @if(auth()->user()->role === 'admin')
+                        <a href="{{ route('legal-cases.edit', $legalCase) }}" 
+                           class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                            📝 Update
+                        </a>
+                    @endif
+                    <a href="{{ route('legal-cases.update-status-form', $legalCase) }}" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded inline-flex items-center">
+                        📄 Update Dokumen & Status
+                    </a>
+                    <a href="{{ route('reports.single-legal-case-pdf', $legalCase) }}" target="_blank" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded inline-flex items-center">
+                        📋 Ekspor PDF
                     </a>
                 @endcan
                 <a href="{{ route('legal-cases.index') }}" 
@@ -23,6 +31,71 @@
             </div>
         </div>
     </x-slot>
+
+    <!-- Update Dokumen & Status Form (Hidden by default) -->
+    @can('update', $legalCase)
+        <div id="updateForm" class="hidden bg-white shadow-sm sm:rounded-lg mx-6 mb-6">
+            <div class="p-6 border-l-4 border-green-500">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">📄 Perbarui Dokumen & Status Kasus</h3>
+                
+                <form action="{{ route('legal-cases.update', $legalCase) }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    @method('PUT')
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Status Update -->
+                        <div class="relative z-10">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Perbarui Status Kasus</label>
+                            <select name="status" class="w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 relative z-20">
+                                <option value="belum_diproses" {{ $legalCase->status == 'belum_diproses' ? 'selected' : '' }}>Belum Diproses</option>
+                                <option value="sedang_diproses" {{ $legalCase->status == 'sedang_diproses' ? 'selected' : '' }}>Sedang Diproses</option>
+                                <option value="selesai" {{ $legalCase->status == 'selesai' ? 'selected' : '' }}>Selesai</option>
+                            </select>
+                        </div>
+                        
+                    </div>
+                    
+                    <!-- Upload Dokumen -->
+                    <div class="mt-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Unggah Dokumen Pendukung (Opsional)</label>
+                        <input type="file" name="document" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" 
+                               class="w-full border-gray-300 rounded-md shadow-sm focus:border-green-500 focus:ring-green-500">
+                        <p class="text-xs text-gray-500 mt-1">Format: PDF, DOC, DOCX, JPG, PNG. Maksimal 2MB</p>
+                    </div>
+                    
+                    <!-- Nama Dokumen -->
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nama Dokumen (jika diunggah)</label>
+                        <input type="text" name="document_name" placeholder="Masukkan nama dokumen..."
+                               class="w-full border-gray-300 rounded-md shadow-sm focus:border-green-500 focus:ring-green-500">
+                    </div>
+                    
+                    <!-- Proses -->
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Proses</label>
+                        <input type="text" name="process" placeholder="Masukkan nama proses (misal: Verifikasi Dokumen)"
+                               class="w-full border-gray-300 rounded-md shadow-sm focus:border-green-500 focus:ring-green-500">
+                    </div>
+                    
+                    <!-- Tahapan -->
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Tahapan</label>
+                        <textarea name="notes" rows="3" placeholder="Tambahkan tahapan untuk perubahan ini..."
+                                  class="w-full border-gray-300 rounded-md shadow-sm focus:border-green-500 focus:ring-green-500"></textarea>
+                    </div>
+                    
+                    <div class="flex space-x-3 mt-6">
+                        <button type="submit" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-6 rounded">
+                            💾 Simpan Update
+                        </button>
+                        <button type="button" onclick="toggleUpdateForm()" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded">
+                            ❌ Batalkan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endcan
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
@@ -105,58 +178,6 @@
                         </div>
                     </div>
 
-                    <!-- Progress Update Form -->
-                    @can('update', $legalCase)
-                        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                            <div class="p-6">
-                                <h3 class="text-lg font-medium text-gray-900 mb-4">Update Progress</h3>
-                                
-                                <form method="POST" action="{{ route('legal-cases.update-progress', $legalCase) }}" class="space-y-4">
-                                    @csrf
-                                    @method('PATCH')
-                                    
-                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        <div>
-                                            <label for="progress_level" class="block text-sm font-medium text-gray-700 mb-1">
-                                                Level Progress Baru <span class="text-red-500">*</span>
-                                            </label>
-                                            <select id="progress_level" name="progress_level" required
-                                                    class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                                                @foreach(\App\Models\LegalCase::PROGRESS_LEVELS as $level => $data)
-                                                    <option value="{{ $level }}" 
-                                                            {{ $legalCase->progress_level == $level ? 'selected' : '' }}
-                                                            {{ $level < $legalCase->progress_level && auth()->user()->role !== 'admin' ? 'disabled' : '' }}>
-                                                        Level {{ $level }}: {{ $data['name'] }} ({{ $data['percentage'] }}%)
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            @if(auth()->user()->role !== 'admin')
-                                                <p class="mt-1 text-xs text-gray-500">
-                                                    * Hanya admin yang dapat menurunkan level progress
-                                                </p>
-                                            @endif
-                                        </div>
-                                        
-                                        <div>
-                                            <label for="notes" class="block text-sm font-medium text-gray-700 mb-1">
-                                                Catatan Perubahan
-                                            </label>
-                                            <textarea id="notes" name="notes" rows="3"
-                                                      placeholder="Jelaskan alasan perubahan progress..."
-                                                      class="w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="flex justify-end">
-                                        <button type="submit" 
-                                                class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
-                                            📈 Update Progress
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    @endcan
 
                     <!-- Parties Section -->
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
@@ -177,6 +198,8 @@
                                     @php
                                         $partyStats = $legalCase->parties->groupBy('party_type')->map->count();
                                         $partyIcons = [
+                                            'penggugat' => ['icon' => '👨‍💼', 'color' => 'bg-blue-600'],
+                                            'tergugat' => ['icon' => '👤', 'color' => 'bg-red-600'],
                                             'debitor' => ['icon' => '💳', 'color' => 'bg-red-500'],
                                             'penjamin' => ['icon' => '🤝', 'color' => 'bg-blue-500'],
                                             'saksi' => ['icon' => '👁️', 'color' => 'bg-green-500'],
@@ -266,117 +289,178 @@
                         </div>
                     </div>
 
-                    <!-- Documents Section -->
+                    <!-- Riwayat Perubahan Section -->
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                        <div class="p-6">
+                            <h3 class="text-lg font-medium text-gray-900 mb-4">📋 Riwayat Perubahan Kasus</h3>
+                            
+                            @if($legalCase->statusLogs->count() > 0)
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200 border border-gray-300">
+                                        <thead class="bg-green-600 text-white">
+                                            <tr>
+                                                <th class="border border-gray-300 px-4 py-2 text-left text-xs font-medium uppercase tracking-wider">Tanggal</th>
+                                                <th class="border border-gray-300 px-4 py-2 text-left text-xs font-medium uppercase tracking-wider">Proses</th>
+                                                <th class="border border-gray-300 px-4 py-2 text-left text-xs font-medium uppercase tracking-wider">Tahapan</th>
+                                                <th class="border border-gray-300 px-4 py-2 text-left text-xs font-medium uppercase tracking-wider">Bukti Dokumen</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white divide-y divide-gray-200">
+                                            @foreach($legalCase->statusLogs->where('field_name', 'manual_update')->sortBy('created_at') as $index => $log)
+                                                <tr class="{{ $index % 2 == 0 ? 'bg-gray-50' : 'bg-white' }}">
+                                                    <td class="border border-gray-300 px-4 py-2 text-sm text-gray-900">
+                                                        {{ $log->created_at->setTimezone('Asia/Jakarta')->locale('id')->isoFormat('dddd, D MMMM Y H:mm') }}
+                                                    </td>
+                                                    <td class="border border-gray-300 px-4 py-2 text-sm font-medium text-gray-900">
+                                                        {{ $log->old_value ?: 'Proses Manual' }}
+                                                    </td>
+                                                    <td class="border border-gray-300 px-4 py-2 text-sm">
+                                                        <div class="text-gray-700">
+                                                            {{ $log->new_value ?: '-' }}
+                                                        </div>
+                                                    </td>
+                                                    <td class="border border-gray-300 px-4 py-2 text-sm text-center">
+                                                        @php
+                                                            // Cari dokumen yang diupload sekitar waktu log ini (dalam 1 menit)
+                                                            $relatedDoc = $legalCase->documents()
+                                                                ->where('uploaded_by', $log->user_id)
+                                                                ->whereBetween('created_at', [
+                                                                    $log->created_at->subMinute(),
+                                                                    $log->created_at->addMinute()
+                                                                ])
+                                                                ->first();
+                                                        @endphp
+                                                        
+                                                        @if($relatedDoc)
+                                                            <a href="{{ route('documents.download', $relatedDoc) }}" 
+                                                               class="text-blue-600 hover:text-blue-800 underline"
+                                                               download>
+                                                                📄 {{ $relatedDoc->document_name }}
+                                                            </a>
+                                                        @else
+                                                            <span class="text-gray-500">📋 System Log</span>
+                                                        @endif
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @else
+                                <div class="text-center py-8 text-gray-500">
+                                    <div class="text-4xl mb-2">📝</div>
+                                    <div class="text-sm">Belum ada riwayat perubahan</div>
+                                    <div class="text-xs mt-2">Riwayat akan muncul setelah ada perubahan pada kasus</div>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+
+                    <!-- Feedback Section -->
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div class="p-6">
                             <div class="flex justify-between items-center mb-4">
-                                <h3 class="text-lg font-medium text-gray-900">Dokumen Kasus</h3>
-                                @can('update', $legalCase)
-                                    <button onclick="toggleUploadForm()" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded text-sm">
-                                        📎 Upload Dokumen
-                                    </button>
-                                @endcan
+                                <h3 class="text-lg font-medium text-gray-900">💬 Feedback & Komentar</h3>
+                                <button onclick="toggleFeedbackForm()" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded text-sm">
+                                    ➕ Tambah Feedback
+                                </button>
                             </div>
-                            
-                            <!-- Upload Form (Hidden by default) -->
-                            @can('update', $legalCase)
-                                <div id="uploadForm" class="hidden mb-4 p-4 bg-blue-50 rounded-lg">
-                                    <form action="{{ route('documents.upload', $legalCase) }}" method="POST" enctype="multipart/form-data">
+
+                            <!-- Add Feedback Form (Hidden by default) -->
+                                <div id="feedbackForm" class="hidden mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+                                    <form action="{{ route('case-feedback.store', $legalCase) }}" method="POST">
                                         @csrf
-                                        <div class="grid grid-cols-1 gap-4">
-                                            <div>
-                                                <label class="block text-sm font-medium text-gray-700 mb-1">Nama Dokumen</label>
-                                                <input type="text" name="document_name" required 
-                                                       class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                                                       placeholder="Masukkan nama dokumen">
-                                            </div>
-                                            <div>
-                                                <label class="block text-sm font-medium text-gray-700 mb-1">File Dokumen</label>
-                                                <input type="file" name="document" required 
-                                                       accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.txt,.xlsx,.xls"
-                                                       class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500">
-                                                <p class="text-xs text-gray-500 mt-1">Format: PDF, DOC, DOCX, JPG, JPEG, PNG, TXT, XLSX, XLS. Maksimal 2MB</p>
-                                            </div>
-                                            <div>
-                                                <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi (Opsional)</label>
-                                                <textarea name="description" rows="2" 
-                                                          class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                                                          placeholder="Deskripsi dokumen"></textarea>
-                                            </div>
-                                            <div class="flex space-x-2">
-                                                <button type="submit" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded text-sm">
-                                                    ✅ Upload
-                                                </button>
-                                                <button type="button" onclick="toggleUploadForm()" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded text-sm">
-                                                    ❌ Batal
-                                                </button>
-                                            </div>
+                                        <div class="mb-4">
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                                Tambahkan Feedback/Komentar
+                                            </label>
+                                            <textarea name="feedback" rows="3" required
+                                                      placeholder="Masukkan feedback, komentar, atau catatan terkait kasus ini..."
+                                                      class="w-full border-gray-300 rounded-md shadow-sm focus:border-green-500 focus:ring-green-500"></textarea>
+                                            <p class="text-xs text-gray-500 mt-1">Minimal 5 karakter, maksimal 1000 karakter</p>
+                                        </div>
+                                        <div class="flex space-x-2">
+                                            <button type="submit" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded text-sm">
+                                                💾 Simpan Feedback
+                                            </button>
+                                            <button type="button" onclick="toggleFeedbackForm()" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded text-sm">
+                                                Batal
+                                            </button>
                                         </div>
                                     </form>
                                 </div>
-                            @endcan
-                            
-                            @if($legalCase->documents->count() > 0)
-                                <div class="space-y-3">
-                                    @foreach($legalCase->documents as $document)
-                                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                                            <div class="flex items-center space-x-3">
-                                                <div class="flex-shrink-0">
-                                                    @if(str_contains($document->mime_type, 'pdf'))
-                                                        📄
-                                                    @elseif(str_contains($document->mime_type, 'image'))
-                                                        🖼️
-                                                    @elseif(str_contains($document->mime_type, 'word') || str_contains($document->mime_type, 'document'))
-                                                        📝
-                                                    @elseif(str_contains($document->mime_type, 'sheet') || str_contains($document->mime_type, 'excel'))
-                                                        📊
-                                                    @else
-                                                        📎
-                                                    @endif
-                                                </div>
-                                                <div>
-                                                    <div class="text-sm font-medium text-gray-900">
-                                                        {{ $document->document_name ?? $document->original_filename }}
-                                                    </div>
-                                                    <div class="text-xs text-gray-500">
-                                                        {{ $document->original_filename }} • 
-                                                        {{ $document->formatted_file_size }} • 
-                                                        Upload {{ $document->created_at->diffForHumans() }} oleh {{ $document->uploader->name }}
-                                                    </div>
-                                                    @if($document->description)
-                                                        <div class="text-xs text-gray-600 mt-1">
-                                                            {{ $document->description }}
+
+                            <!-- Display Feedbacks -->
+                            @if($legalCase->feedbacks->count() > 0)
+                                <div class="space-y-4">
+                                    @foreach($legalCase->feedbacks->sortByDesc('created_at') as $feedback)
+                                        <div class="border border-gray-200 rounded-lg p-4 bg-gray-50" id="feedback-{{ $feedback->id }}">
+                                            <div class="flex justify-between items-start mb-2">
+                                                <div class="flex items-center space-x-2">
+                                                    <div class="flex-shrink-0">
+                                                        <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-medium">
+                                                            {{ substr($feedback->user->name, 0, 1) }}
                                                         </div>
-                                                    @endif
+                                                    </div>
+                                                    <div>
+                                                        <p class="text-sm font-medium text-gray-900">{{ $feedback->user->name }}</p>
+                                                        <p class="text-xs text-gray-500">
+                                                            {{ $feedback->created_at->format('d/m/Y H:i') }}
+                                                            @if($feedback->created_at != $feedback->updated_at)
+                                                                <span class="italic">(diedit {{ $feedback->updated_at->format('d/m/Y H:i') }})</span>
+                                                            @endif
+                                                        </p>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div class="flex space-x-2">
-                                                <a href="{{ route('documents.view', $document) }}" target="_blank"
-                                                   class="text-blue-600 hover:text-blue-900 text-sm">
-                                                    👁️ Lihat
-                                                </a>
-                                                <a href="{{ route('documents.download', $document) }}"
-                                                   class="text-green-600 hover:text-green-900 text-sm">
-                                                    ⬇️ Download
-                                                </a>
-                                                @can('update', $legalCase)
-                                                    <form action="{{ route('documents.destroy', $document) }}" method="POST" 
-                                                          class="inline" onsubmit="return confirm('Yakin ingin menghapus dokumen ini?')">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button type="submit" class="text-red-600 hover:text-red-900 text-sm">
-                                                            🗑️ Hapus
+
+                                                <!-- Action buttons for editing -->
+                                                @if(auth()->user()->role === 'admin' || (auth()->user()->role === 'manager' && $feedback->user_id === auth()->id()))
+                                                    <div class="flex space-x-2">
+                                                        <button onclick="editFeedback({{ $feedback->id }})" class="text-blue-600 hover:text-blue-900 text-xs">
+                                                            ✏️ Edit
                                                         </button>
-                                                    </form>
-                                                @endcan
+                                                        <form action="{{ route('case-feedback.destroy', $feedback) }}" method="POST" 
+                                                              class="inline" onsubmit="return confirm('Yakin ingin menghapus feedback ini?')">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="text-red-600 hover:text-red-900 text-xs">
+                                                                🗑️ Hapus
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                @endif
+                                            </div>
+
+                                            <!-- Feedback Content -->
+                                            <div class="feedback-content-{{ $feedback->id }}">
+                                                <p class="text-sm text-gray-700 whitespace-pre-wrap">{{ $feedback->feedback }}</p>
+                                            </div>
+
+                                            <!-- Edit Form (Hidden) -->
+                                            <div class="feedback-edit-{{ $feedback->id }} hidden">
+                                                <form action="{{ route('case-feedback.update', $feedback) }}" method="POST" class="mt-2">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <textarea name="feedback" rows="3" required
+                                                              class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500">{{ $feedback->feedback }}</textarea>
+                                                    <div class="flex space-x-2 mt-2">
+                                                        <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-1 px-3 rounded text-xs">
+                                                            💾 Update
+                                                        </button>
+                                                        <button type="button" onclick="cancelEdit({{ $feedback->id }})" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-1 px-3 rounded text-xs">
+                                                            Batal
+                                                        </button>
+                                                    </div>
+                                                </form>
                                             </div>
                                         </div>
                                     @endforeach
                                 </div>
                             @else
                                 <div class="text-center py-8 text-gray-500">
-                                    <div class="text-4xl mb-2">📂</div>
-                                    <div class="text-sm">Belum ada dokumen yang diupload</div>
+                                    <div class="text-4xl mb-2">💬</div>
+                                    <div class="text-sm">Belum ada feedback untuk kasus ini</div>
+                                    <p class="text-xs mt-2">Klik tombol "Tambah Feedback" untuk memberikan komentar</p>
                                 </div>
                             @endif
                         </div>
@@ -389,28 +473,15 @@
                     <!-- Progress Overview -->
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div class="p-6">
-                            <h3 class="text-lg font-medium text-gray-900 mb-4">Progress Saat Ini</h3>
+                            <h3 class="text-lg font-medium text-gray-900 mb-4">Status Kasus</h3>
                             
                             <div class="text-center mb-4">
-                                <div class="text-3xl font-bold text-gray-900 mb-1">
-                                    {{ $legalCase->progress_percentage }}%
+                                <div class="text-2xl font-bold text-gray-900 mb-1">
+                                    {{ ucfirst($legalCase->status) }}
                                 </div>
                                 <div class="text-sm text-gray-600">
-                                    {{ $legalCase->progress_level_name }}
+                                    Status saat ini
                                 </div>
-                            </div>
-                            
-                            <div class="w-full bg-gray-200 rounded-full h-3 mb-4">
-                                @php
-                                    $colors = [1 => 'yellow', 2 => 'blue', 3 => 'orange', 4 => 'green'];
-                                    $color = $colors[$legalCase->progress_level];
-                                @endphp
-                                <div class="bg-{{ $color }}-500 h-3 rounded-full" 
-                                     style="width: {{ $legalCase->progress_percentage }}%"></div>
-                            </div>
-                            
-                            <div class="text-sm text-gray-600">
-                                {{ $legalCase->progress_description }}
                             </div>
                         </div>
                     </div>
@@ -431,42 +502,7 @@
                                     <dd class="text-sm text-gray-900">{{ $legalCase->creator->name }}</dd>
                                 </div>
                                 
-                                <div>
-                                    <dt class="text-sm font-medium text-gray-500">Ditugaskan Kepada</dt>
-                                    <dd class="text-sm text-gray-900">
-                                        {{ $legalCase->assignedUser?->name ?? 'Belum ditugaskan' }}
-                                    </dd>
-                                </div>
                                 
-                                @if($legalCase->due_date)
-                                    <div>
-                                        <dt class="text-sm font-medium text-gray-500">Deadline</dt>
-                                        <dd class="text-sm">
-                                            @if($legalCase->isOverdue())
-                                                <span class="text-red-600 font-medium">
-                                                    {{ $legalCase->due_date->format('d M Y') }}
-                                                </span>
-                                                <div class="text-xs text-red-500">
-                                                    Terlambat {{ abs($legalCase->getDaysUntilDue()) }} hari
-                                                </div>
-                                            @elseif($legalCase->isInDangerZone())
-                                                <span class="text-orange-600 font-medium">
-                                                    {{ $legalCase->due_date->format('d M Y') }}
-                                                </span>
-                                                <div class="text-xs text-orange-500">
-                                                    Sisa {{ $legalCase->getDaysUntilDue() }} hari
-                                                </div>
-                                            @else
-                                                <span class="text-gray-900">
-                                                    {{ $legalCase->due_date->format('d M Y') }}
-                                                </span>
-                                                <div class="text-xs text-gray-500">
-                                                    Sisa {{ $legalCase->getDaysUntilDue() }} hari
-                                                </div>
-                                            @endif
-                                        </dd>
-                                    </div>
-                                @endif
                                 
                                 @if($legalCase->estimated_resolution_days)
                                     <div>
@@ -478,56 +514,166 @@
                         </div>
                     </div>
 
-                    <!-- Progress Timeline -->
+                    <!-- Dokumen Kasus - Admin Only -->
+                    @if(auth()->user()->role === 'admin')
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                         <div class="p-6">
-                            <h3 class="text-lg font-medium text-gray-900 mb-4">Timeline Progress</h3>
-                            
-                            <div class="space-y-4">
-                                @forelse($legalCase->statusLogs as $log)
-                                    <div class="flex items-start space-x-3">
-                                        <div class="flex-shrink-0">
-                                            @if($log->to_level == 4)
-                                                <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
-                                                    <span class="text-white text-xs">✓</span>
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-lg font-medium text-gray-900">📁 Dokumen Kasus</h3>
+                                <button onclick="toggleDocumentForm()" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded text-sm">
+                                    📤 Upload Dokumen
+                                </button>
+                            </div>
+
+                                <!-- Upload Form (Hidden by default) -->
+                                @can('update', $legalCase)
+                                    <div id="documentForm" class="hidden mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                                        <form action="{{ route('documents.upload', $legalCase) }}" method="POST" enctype="multipart/form-data">
+                                            @csrf
+                                            <div class="grid grid-cols-1 gap-4">
+                                                <div>
+                                                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                                                        Pilih File
+                                                    </label>
+                                                    <input type="file" name="document" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required
+                                                           class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                                    <p class="text-xs text-gray-500 mt-1">
+                                                        Format yang didukung: PDF, DOC, DOCX, JPG, PNG. Maksimal 2MB
+                                                    </p>
                                                 </div>
-                                            @else
-                                                <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
-                                                    <span class="text-white text-xs">{{ $log->to_level }}</span>
+                                                <div>
+                                                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                                                        Nama Dokumen (Opsional)
+                                                    </label>
+                                                    <input type="text" name="document_name" placeholder="Masukkan nama dokumen yang mudah diingat..."
+                                                           class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500">
                                                 </div>
-                                            @endif
-                                        </div>
-                                        <div class="flex-1 min-w-0">
-                                            <div class="text-sm font-medium text-gray-900">
-                                                {{ $log->to_level_name }} ({{ $log->to_percentage }}%)
+                                                <div>
+                                                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                                                        Jenis Dokumen
+                                                    </label>
+                                                    <select name="document_type" required class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                                                        <option value="">Pilih jenis dokumen</option>
+                                                        <option value="kontrak">📄 Kontrak</option>
+                                                        <option value="surat">✉️ Surat</option>
+                                                        <option value="bukti">📋 Bukti</option>
+                                                        <option value="foto">📷 Foto</option>
+                                                        <option value="lainnya">📎 Lainnya</option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                                                        Keterangan (Opsional)
+                                                    </label>
+                                                    <textarea name="description" rows="2" placeholder="Tambahkan keterangan dokumen..."
+                                                              class="w-full border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                                                </div>
                                             </div>
-                                            @if($log->notes)
-                                                <div class="text-sm text-gray-600 mt-1">
-                                                    {{ $log->notes }}
-                                                </div>
-                                            @endif
-                                            <div class="text-xs text-gray-500 mt-1">
-                                                {{ $log->created_at->format('d M Y H:i') }} oleh {{ $log->changer->name }}
+                                            <div class="flex space-x-2 mt-4">
+                                                <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded text-sm">
+                                                    📤 Upload Dokumen
+                                                </button>
+                                                <button type="button" onclick="toggleDocumentForm()" class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded text-sm">
+                                                    Batal
+                                                </button>
                                             </div>
-                                        </div>
+                                        </form>
                                     </div>
-                                @empty
-                                    <div class="text-sm text-gray-500 text-center py-4">
-                                        Belum ada update progress
+                                @endcan
+
+                                <!-- Display Documents -->
+                                @if($legalCase->documents->count() > 0)
+                                    <div class="space-y-3 max-h-96 overflow-y-auto">
+                                        @foreach($legalCase->documents as $document)
+                                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded border">
+                                                <div class="flex items-center space-x-3">
+                                                    <div class="text-blue-500">
+                                                        @if(in_array(pathinfo($document->file_name, PATHINFO_EXTENSION), ['pdf']))
+                                                            📄
+                                                        @elseif(in_array(pathinfo($document->file_name, PATHINFO_EXTENSION), ['doc', 'docx']))
+                                                            📝
+                                                        @elseif(in_array(pathinfo($document->file_name, PATHINFO_EXTENSION), ['jpg', 'jpeg', 'png']))
+                                                            🖼️
+                                                        @else
+                                                            📎
+                                                        @endif
+                                                    </div>
+                                                    <div>
+                                                        <div class="text-sm font-medium text-gray-900">
+                                                            {{ $document->document_name ?? $document->file_name }}
+                                                        </div>
+                                                        <div class="text-xs text-gray-500">
+                                                            {{ number_format($document->file_size / 1024, 1) }} KB • 
+                                                            Diunggah oleh {{ $document->uploader->name ?? 'Unknown' }} • 
+                                                            {{ $document->created_at->format('d M Y H:i') }}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="flex items-center space-x-2">
+                                                    <a href="{{ route('documents.download', $document) }}" 
+                                                       class="text-blue-600 hover:text-blue-800 text-sm">
+                                                        ⬇️ Download
+                                                    </a>
+                                                    @can('update', $legalCase)
+                                                        <form action="{{ route('documents.destroy', $document) }}" 
+                                                              method="POST" class="inline"
+                                                              onsubmit="return confirm('⚠️ Yakin ingin menghapus dokumen ini?')">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="text-red-600 hover:text-red-800 text-sm">
+                                                                🗑️ Hapus
+                                                            </button>
+                                                        </form>
+                                                    @endcan
+                                                </div>
+                                            </div>
+                                        @endforeach
                                     </div>
-                                @endforelse
+                                @else
+                                    <div class="text-center py-8 text-gray-500">
+                                        <div class="text-4xl mb-2">📁</div>
+                                        <div class="text-sm">Belum ada dokumen yang diunggah</div>
+                                        @can('update', $legalCase)
+                                            <p class="text-xs mt-2">Klik tombol "Upload Dokumen" untuk menambahkan file</p>
+                                        @endcan
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     </div>
+                    @endif
+
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        function toggleUploadForm() {
-            const uploadForm = document.getElementById('uploadForm');
-            uploadForm.classList.toggle('hidden');
+        function toggleUpdateForm() {
+            const updateForm = document.getElementById('updateForm');
+            updateForm.classList.toggle('hidden');
+        }
+
+        function toggleDocumentForm() {
+            const documentForm = document.getElementById('documentForm');
+            documentForm.classList.toggle('hidden');
+        }
+
+        function toggleFeedbackForm() {
+            const feedbackForm = document.getElementById('feedbackForm');
+            feedbackForm.classList.toggle('hidden');
+        }
+
+        function editFeedback(feedbackId) {
+            // Hide content, show edit form
+            document.querySelector(`.feedback-content-${feedbackId}`).classList.add('hidden');
+            document.querySelector(`.feedback-edit-${feedbackId}`).classList.remove('hidden');
+        }
+
+        function cancelEdit(feedbackId) {
+            // Show content, hide edit form
+            document.querySelector(`.feedback-content-${feedbackId}`).classList.remove('hidden');
+            document.querySelector(`.feedback-edit-${feedbackId}`).classList.add('hidden');
         }
     </script>
 </x-app-layout>
