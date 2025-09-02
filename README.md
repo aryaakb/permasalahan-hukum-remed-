@@ -166,5 +166,3 @@ Aplikasi menggunakan custom theme dengan warna korporat BKK:
    chmod -R 755 storage
    chmod -R 755 bootstrap/cache
    ```
-
-© 2025 PT BPR BKK PURWODADI (Perseroda)
